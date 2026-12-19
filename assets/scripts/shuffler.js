@@ -13,14 +13,14 @@ export function shuffleArray(items) {
 /**
  * Chuẩn bị phiên làm bài cho sinh viên:
  * - Tùy chọn đảo thứ tự câu hỏi nếu quiz.shuffleQuestions === true
- * - Luôn đảo tự động thứ tự các phương án trả lời và lưu lại displayedOrder (mảng id gốc)
+ * - Đảo thứ tự các phương án nếu quiz.shuffleOptions !== false và lưu lại displayedOrder (mảng id gốc)
  */
 export function prepareQuizSession(quiz) {
   const rawQuestions = Array.isArray(quiz?.questions) ? quiz.questions : [];
   const orderedQuestions = quiz?.shuffleQuestions ? shuffleArray(rawQuestions) : [...rawQuestions];
 
   return orderedQuestions.map((question) => {
-    const shuffledOptions = shuffleArray(question.options || []);
+    const shuffledOptions = quiz?.shuffleOptions === false ? [...(question.options || [])] : shuffleArray(question.options || []);
     return {
       id: question.id,
       question: question.question,

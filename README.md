@@ -1,99 +1,62 @@
 # Trắc Nghiệm Chuyên Cần
 
-Ứng dụng web kiểm tra trắc nghiệm chuyên cần cho lớp học. Frontend thuần **HTML / Tailwind CSS / JavaScript** chạy trên **GitHub Pages**; đề thi, bài làm và tài khoản giáo viên được lưu trên **Google Drive / Google Sheets** thông qua **Google Apps Script** — không cần server riêng.
+Ứng dụng web kiểm tra trắc nghiệm chuyên cần cho lớp học. Frontend thuần **HTML / Tailwind CSS / JavaScript** chạy trên **GitHub Pages**; toàn bộ dữ liệu (cài đặt, tài khoản giáo viên/sinh viên, đề thi, câu hỏi, bài làm) được lưu trong **1 file Google Sheet duy nhất (Database)** thông qua **Google Apps Script** — không cần server riêng.
 
-🌐 Website: https://longho-lhu.github.io/Trac-Nghiem-Chuyen-Can/
+🌐 Cổng Sinh Viên: `https://longho-lhu.github.io/Trac-Nghiem-Chuyen-Can/` (`index.html`)  
+🛠️ Trang Quản Lý Giáo Viên: `https://longho-lhu.github.io/Trac-Nghiem-Chuyen-Can/giao-vien.html`
 
 ---
 
 ## Tính năng chính
 
-- **Sinh viên làm bài:** nhập MSSV + Pass bài thi do giảng viên cung cấp tại buổi học.
-- **Đảo đáp án tự động** mỗi lượt làm bài (tùy chọn đảo cả thứ tự câu hỏi).
-- **Đồng hồ đếm ngược**, tự nộp khi hết giờ; **tự lưu nháp** trên trình duyệt khi lỡ tải lại trang.
-- **Không công bố đáp án / điểm** ngay sau khi nộp — điểm chỉ hiện sau khi giáo viên chấm.
-- **Chống mất bài:** khi lỗi mạng có nút **Gửi lại** và **Tải file JSON dự phòng**.
-- **Sinh viên tra cứu kết quả** bằng MSSV: xem lại các câu đã chọn, điểm và nhận xét.
-- **Giáo viên chấm bài** bằng MSNV + mật khẩu: chấm thủ công hoặc **chấm tự động** theo cột đáp án đúng.
-- **Thêm bài kiểm tra mới chỉ bằng cách thêm file Google Sheet** vào thư mục Drive — không cần sửa code.
+- **1 file Google Sheet làm Database duy nhất** gồm 6 tab: `CaiDat`, `GiaoVien`, `SinhVien`, `BaiKiemTra`, `CauHoi`, `BaiLam`.
+- **Cổng Sinh Viên riêng (`index.html`):**
+  - Đăng nhập bằng **MSSV + mật khẩu riêng** (mã hóa `SHA-256 + salt`).
+  - Không thể tự tạo tài khoản — tài khoản do giáo viên cấp, sinh viên có thể **tự đổi mật khẩu**.
+  - Xem danh sách bài kiểm tra đang mở, nhập **Pass bài thi** để làm bài, tự động đảo đáp án, đếm ngược, tự lưu nháp và chống mất bài khi lỗi mạng.
+  - Xem lại lịch sử bài làm, điểm số và nhận xét của riêng mình.
+- **Trang Quản Lý Giáo Viên riêng (`giao-vien.html`):**
+  - **Chấm bài:** Lọc bài nộp, chấm thủ công (có gợi ý đúng/sai), chấm tự động hàng loạt, xóa bài làm.
+  - **Bài kiểm tra:** Tạo/sửa/xóa đề thi & câu hỏi (hỗ trợ dán nhanh từ Excel), mở/đóng bài thi.
+  - **Tài khoản:** Thêm tài khoản sinh viên/giáo viên đơn lẻ hoặc **nhập hàng loạt từ Excel/CSV**, khóa/mở khóa, đặt lại mật khẩu.
+  - **Cài đặt hệ thống:** Tùy chỉnh tên web, mô tả, thông báo sinh viên, thời gian làm bài mặc định, thang điểm, đảo đáp án/câu hỏi, cho phép nộp nhiều lần, ẩn/hiện điểm, tự động chấm khi nộp, độ dài mật khẩu tối thiểu, thời lượng phiên.
 
 ---
 
 ## Hướng dẫn cho Sinh viên
 
-### 1. Làm bài kiểm tra
-1. Mở website, chọn tab **Làm bài kiểm tra**.
-2. Nhập **MSSV** và **Pass bài thi** (giảng viên đọc/ghi lên bảng tại buổi học) → bấm **Vào làm bài**.
-3. Chọn đáp án cho từng câu. Thanh trên cùng hiển thị tiến độ (`Đã làm: X / N câu`) và thời gian còn lại; bảng điều hướng giúp nhảy nhanh đến câu chưa làm.
-4. Bấm **Nộp bài kiểm tra** → kiểm tra cảnh báo số câu chưa chọn → xác nhận nộp.
-5. Màn hình **Nộp bài thành công!** hiển thị MSSV, tên bài, thời gian nộp và số câu đã chọn.
-
-> ⚠️ Nếu hết giờ, hệ thống **tự động nộp** bài. Nếu báo lỗi mạng, **không đóng trình duyệt** — bấm **Gửi lại bài làm**; nếu vẫn lỗi, bấm **Tải file JSON dự phòng** và gửi file đó cho giảng viên.
-
-### 2. Xem kết quả
-1. Chọn tab **Xem kết quả**, nhập **MSSV** → bấm **Tra cứu**.
-2. Danh sách bài đã nộp hiển thị trạng thái **Chờ chấm** hoặc **Điểm: X / 10** kèm nhận xét.
-3. Bấm **Xem bài làm** để xem lại các phương án mình đã chọn.
+1. Mở `index.html`, đăng nhập bằng **MSSV** và **mật khẩu** do giảng viên cấp (mặc định ban đầu thường trùng MSSV — hãy bấm **Đổi mật khẩu** ở góc trên sau khi đăng nhập).
+2. Tại tab **Bài kiểm tra đang mở**, chọn bài thi → bấm **Vào làm bài** → nhập **Pass bài thi** do giảng viên cung cấp tại buổi học.
+3. Làm bài và bấm **Nộp bài kiểm tra**. Nếu hết giờ hệ thống tự nộp; nếu lỗi mạng hãy bấm **Gửi lại bài làm** hoặc **Tải file JSON dự phòng**.
+4. Chuyển sang tab **Kết quả của tôi** để xem lại bài đã nộp và điểm số sau khi giảng viên chấm.
 
 ---
 
 ## Hướng dẫn cho Giáo viên
 
-### 1. Tạo bài kiểm tra mới
-1. Tải file mẫu [`assets/bai-kiem-tra/mau-bai-kiem-tra.xlsx`](assets/bai-kiem-tra/mau-bai-kiem-tra.xlsx), sửa nội dung rồi tải lên thư mục Drive **`Bai-Kiem-Tra`** và **mở bằng Google Sheets** (File → Save as Google Sheets). Hoặc nhân bản (Make a copy) một đề có sẵn trong thư mục đó.
-2. File gồm 2 tab (giữ đúng tên tab):
-
-**Tab `CauHinh`**
-
-| Key | Ví dụ Value | Ý nghĩa |
-| :--- | :--- | :--- |
-| `id` | `buoi-01` | Mã bài thi (không dấu, viết liền, **không trùng** bài khác) |
-| `title` | `Kiểm tra chuyên cần Buổi 01` | Tên hiển thị cho sinh viên |
-| `description` | `Kiến thức HTML & CSS cơ bản` | Mô tả ngắn |
-| `pass` | `BUOI01@2026` | Mật khẩu vào bài (**không trùng** bài khác) |
-| `durationMinutes` | `15` | Số phút làm bài, `0` = không giới hạn |
-| `shuffleQuestions` | `FALSE` | `TRUE` để đảo cả thứ tự câu hỏi |
-
-**Tab `CauHoi`** (dòng 1 là tiêu đề, mỗi dòng sau là 1 câu)
-
-| id | question | A | B | C | D | DapAnDung |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `q1` | Thẻ nào tạo tiêu đề lớn nhất? | `<h1>` | `<head>` | `<title>` | `<header>` | `A` |
-
-- Mỗi câu cần ít nhất 2 phương án; cột `DapAnDung` (A/B/C/D) là tùy chọn, chỉ dùng khi chấm và **không bao giờ gửi cho sinh viên**.
-- Ngay khi file được lưu trong thư mục, sinh viên có thể vào bài bằng `pass` mới. Muốn đóng bài, đổi `pass` hoặc chuyển file ra khỏi thư mục.
-
-### 2. Quản lý tài khoản giáo viên
-Mở file Google Sheet **`TaiKhoanGiaoVien`**, tab **`GiaoVien`**:
-
-| msnv | matKhau | hoTen | trangThai |
-| :--- | :--- | :--- | :--- |
-| `GV001` | `MatKhauGV@2026` | `ThS. Nguyễn Văn A` | `ACTIVE` |
-
-Chỉ tài khoản có `trangThai = ACTIVE` mới đăng nhập được. Có thể thêm dòng, đổi mật khẩu hoặc khóa tài khoản bất cứ lúc nào.
-
-### 3. Chấm bài
-1. Chọn tab **Giáo viên chấm bài**, nhập **MSNV** + **Mật khẩu** → **Đăng nhập chấm bài** (phiên đăng nhập có hiệu lực 2 giờ).
-2. Lọc theo bài kiểm tra, tìm theo MSSV hoặc trạng thái **Chưa chấm / Đã chấm**; bấm **Tải lại danh sách** để cập nhật bài mới nộp.
-3. **Chấm tự động:** chọn một bài kiểm tra (đề có cột `DapAnDung`) → bấm **Chấm tự động bài chưa chấm**. Điểm tính theo thang 10, nhận xét mặc định `Đúng x/y câu`.
-4. **Chấm thủ công:** bấm **Chấm bài** (hoặc **Sửa điểm** với bài đã chấm) ở từng dòng → xem các câu sinh viên chọn (có đối chiếu Đúng/Sai nếu đề có đáp án) → nhập **Điểm** và **Nhận xét** → **Lưu điểm**.
-5. Sinh viên thấy điểm ngay khi tra cứu bằng MSSV.
-
-Bài làm được lưu dạng file `.json` trong thư mục Drive **`Bai-Lam/<id bài thi>/`**, tên file `<id>_<MSSV>_<thời gian>.json`.
+1. Mở `giao-vien.html` và đăng nhập bằng **MSNV** + **mật khẩu**.
+2. **Thêm sinh viên (tab Tài khoản):** Bấm **+ Thêm tài khoản** hoặc **Nhập hàng loạt (Excel)** theo cột `MSSV, Họ tên, Lớp, Mật khẩu` (bỏ trống mật khẩu sẽ đặt mặc định trùng MSSV).
+3. **Tạo bài kiểm tra (tab Bài kiểm tra):** Bấm **+ Tạo bài kiểm tra**, nhập thông tin & Pass (để trống thời gian/thang điểm sẽ dùng giá trị mặc định trong Cài đặt), nhập hoặc **Dán từ Excel** danh sách câu hỏi → lưu và bấm **Mở bài** khi bắt đầu buổi học.
+4. **Chấm bài (tab Chấm bài):** Chọn bài kiểm tra → bấm **Chấm tự động bài chưa chấm** (nếu đề có đáp án) hoặc bấm **Chấm bài** từng sinh viên để nhập điểm và nhận xét.
+5. **Cài đặt (tab Cài đặt):** Điều chỉnh thông tin trang web, thời gian làm bài mặc định và các quy tắc thi bất cứ lúc nào.
 
 ---
 
 ## Cài đặt & triển khai (lần đầu)
 
-Tóm tắt — chi tiết từng bước xem [KE-HOACH.md](KE-HOACH.md) (Mục 6 và 6.1):
+Chi tiết từng bước xem [KE-HOACH.md](KE-HOACH.md) (Mục 6 và 6.1):
 
-1. **Google Drive:** tạo thư mục `Bai-Kiem-Tra`, `Bai-Lam` và file Google Sheet `TaiKhoanGiaoVien` (đặt ngoài `Bai-Kiem-Tra`); ghi lại 3 ID.
-2. **Google Apps Script:** tạo project mới, dán mã `Code.gs` trong `KE-HOACH.md`, điền 3 ID → **Deploy → Web app** với *Execute as: Me*, *Who has access: Anyone* → copy **Web app URL**.
-3. **Frontend:** dán URL vào `DEFAULT_GAS_WEB_APP_URL` trong [`assets/scripts/config.js`](assets/scripts/config.js), commit & push.
-4. **GitHub Pages:** repo → **Settings → Pages** → *Deploy from a branch* → `main` / `/ (root)` → **Save**.
+1. **Tạo Google Sheet Database:** Tạo 1 file Google Sheet trống và lấy **Spreadsheet ID** trên URL.
+2. **Triển khai Google Apps Script:**
+   - Mở [script.google.com](https://script.google.com/), tạo project mới và dán toàn bộ mã từ [`gas/Code.gs`](gas/Code.gs).
+   - Điền `DB_SHEET_ID` và thông tin tài khoản giáo viên đầu tiên `INITIAL_TEACHER`.
+   - Chọn hàm **`setupDatabase`** → bấm **Run** (chạy 1 lần để tự tạo 6 tab, cài đặt mặc định, tài khoản GV đầu tiên và đề mẫu).
+   - **Deploy → New deployment → Web app** (*Execute as: Me*, *Who has access: Anyone*) → copy **Web app URL**.
+3. **Cấu hình Frontend:** Dán Web app URL vào `GAS_WEB_APP_URL` trong [`assets/scripts/config.js`](assets/scripts/config.js), commit & push lên GitHub.
+4. **Bật GitHub Pages:** Repo → **Settings → Pages** → *Deploy from a branch* → `main` / `/ (root)` → **Save**.
 
 ### Chạy thử trên máy
-Vì dùng ES modules, cần mở qua web server (không mở trực tiếp file `index.html`):
+Vì dùng ES modules, cần mở qua web server cục bộ (không mở trực tiếp bằng `file://`):
 
 ```bash
 npx serve .
@@ -106,21 +69,21 @@ python -m http.server 8080
 ## Cấu trúc thư mục
 
 ```text
-├── index.html                 # Giao diện chính
-├── README.md                  # Hướng dẫn sử dụng (file này)
-├── KE-HOACH.md                # Kế hoạch, thiết kế & mã Code.gs
+├── index.html                  # Cổng Sinh Viên
+├── giao-vien.html              # Trang Quản Lý Giáo Viên
+├── README.md                   # Hướng dẫn sử dụng
+├── KE-HOACH.md                 # Kế hoạch, kiến trúc & nhật ký cập nhật
+├── gas/
+│   └── Code.gs                 # Mã nguồn Google Apps Script (Database API)
 └── assets/
-    ├── bai-kiem-tra/          # File Excel mẫu đề kiểm tra
-    ├── scripts/               # config, api, shuffler, storage, ui, app
+    ├── bai-kiem-tra/           # File Excel mẫu câu hỏi
+    ├── scripts/
+    │   ├── config.js           # URL Web App Apps Script
+    │   ├── api.js              # Gọi API Apps Script
+    │   ├── common.js           # Tiện ích dùng chung & modal đổi mật khẩu
+    │   ├── storage.js          # Phiên đăng nhập, nháp & hàng đợi gửi lại
+    │   ├── shuffler.js         # Đảo câu hỏi & đáp án (Fisher-Yates)
+    │   ├── student.js          # Logic trang sinh viên
+    │   └── teacher.js          # Logic trang quản lý giáo viên
     └── styles/custom.css
 ```
-
-## Câu hỏi thường gặp
-
-| Vấn đề | Cách xử lý |
-| :--- | :--- |
-| Báo sai Pass dù nhập đúng | Kiểm tra khoảng trắng/chữ hoa trong ô `pass`, tab phải tên đúng `CauHinh`/`CauHoi`, file phải là Google Sheet (không phải `.xlsx`) nằm trong `Bai-Kiem-Tra`. |
-| Không gọi được API / lỗi CORS | Kiểm tra URL trong `config.js` kết thúc bằng `/exec` và Web app đang để *Anyone*. |
-| Sửa `Code.gs` nhưng không có tác dụng | **Deploy → Manage deployments → Edit → New version → Deploy**. |
-| Không chấm tự động được | Đề chưa có cột G `DapAnDung`, hoặc `id` câu hỏi đã bị sửa sau khi sinh viên nộp. |
-| Sinh viên lỡ tải lại trang | Đăng nhập lại cùng MSSV + Pass, bài nháp được khôi phục tự động. |

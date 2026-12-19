@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Lý Giáo Viên • Kiểm Tra Trắc Nghiệm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/styles/custom.css" />
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 data-site-title class="text-base sm:text-lg font-bold text-slate-900 truncate">Kiểm Tra Trắc Nghiệm</h1>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-900 text-white">Giáo viên</span>
+          </div>
+          <p data-site-subtitle class="text-xs text-slate-500 hidden sm:block truncate">Quản lý đề thi, tài khoản, chấm bài & cài đặt</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="teacher-header-user" class="hidden items-center gap-2">
+          <div class="hidden md:block text-right leading-tight mr-1">
+            <div id="header-teacher-name" class="text-xs font-bold text-slate-900"></div>
+            <div id="header-teacher-msnv" class="text-[11px] text-slate-500"></div>
+          </div>
+          <button type="button" data-open-change-password class="btn btn-outline btn-sm">Đổi mật khẩu</button>
+          <button id="btn-teacher-logout" type="button" class="btn btn-danger-soft btn-sm">Đăng xuất</button>
+        </div>
+        <a href="index.html" class="btn btn-outline btn-sm">Cổng Sinh viên</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast thông báo -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== MÀN HÌNH 1: ĐĂNG NHẬP GIÁO VIÊN ==================== -->
+    <section id="screen-login" class="max-w-md mx-auto py-4 sm:py-8 space-y-5">
+      <div id="config-warning-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-900">
+        <strong>Chưa cấu hình URL Google Apps Script:</strong> Vui lòng dán Web App URL vào
+        <code class="px-1.5 py-0.5 bg-amber-100 rounded font-mono text-xs">assets/scripts/config.js</code>.
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="text-center mb-6">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white">
+            Trang Quản Lý Giáo Viên
+          </span>
+          <h2 class="text-xl font-bold text-slate-900 mt-3">Đăng nhập giảng viên</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Sử dụng <strong>MSNV</strong> và <strong>mật khẩu</strong> trong tab <code class="px-1 py-0.5 bg-slate-100 rounded text-xs font-mono">GiaoVien</code>.
+          </p>
+        </div>
+
+        <form id="form-teacher-login" class="space-y-4">
+          <div>
+            <label for="teacher-login-msnv" class="label">Mã số nhân viên (MSNV) <span class="text-rose-500">*</span></label>
+            <input id="teacher-login-msnv" type="text" required autocomplete="username" placeholder="Ví dụ: GV001" class="input" />
+          </div>
+          <div>
+            <label for="teacher-login-password" class="label">Mật khẩu <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <input id="teacher-login-password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu" class="input pr-16" />
+              <button type="button" data-toggle-password="teacher-login-password" class="absolute inset-y-0 right-0 px-3.5 text-xs font-medium text-slate-500 hover:text-slate-800">
+                Hiện
+              </button>
+            </div>
+          </div>
+          <div id="teacher-login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700"></div>
+          <button id="btn-teacher-login" type="submit" class="btn btn-dark w-full py-2.5">
+            Đăng nhập quản trị
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== MÀN HÌNH 2: BẢNG ĐIỀU KHIỂN GIÁO VIÊN ==================== -->
+    <section id="screen-dashboard" class="hidden space-y-6">
+      <!-- Thanh điều hướng 4 tab -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 pr-3">
+          <div class="flex flex-wrap" role="tablist">
+            <button type="button" role="tab" data-tab-group="teacher" data-tab="grading" class="tab-btn tab-active px-4 sm:px-5 py-3.5 text-sm font-semibold">
+              Chấm bài
+            </button>
+            <button type="button" role="tab" data-tab-group="teacher" data-tab="quizzes" class="tab-btn px-4 sm:px-5 py-3.5 text-sm font-semibold">
+              Bài kiểm tra
+            </button>
+            <button type="button" role="tab" data-tab-group="teacher" data-tab="accounts" class="tab-btn px-4 sm:px-5 py-3.5 text-sm font-semibold">
+              Tài khoản
+            </button>
+            <button type="button" role="tab" data-tab-group="teacher" data-tab="settings" class="tab-btn px-4 sm:px-5 py-3.5 text-sm font-semibold">
+              Cài đặt
+            </button>
+          </div>
+          <button id="btn-teacher-refresh" type="button" class="btn btn-outline btn-sm my-2">
+            Tải lại dữ liệu
+          </button>
+        </div>
+
+        <!-- ==================== TAB 1: CHẤM BÀI ==================== -->
+        <div id="teacher-panel-grading" data-tab-panel="teacher" class="p-5 sm:p-6 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tổng bài nộp</p>
+              <p id="stat-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="rounded-xl border border-amber-200 p-4 bg-amber-50/50">
+              <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Chờ chấm</p>
+              <p id="stat-pending" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+            </div>
+            <div class="rounded-xl border border-emerald-200 p-4 bg-emerald-50/50">
+              <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Đã chấm</p>
+              <p id="stat-graded" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="filter-sub-quiz" class="label">Bài kiểm tra</label>
+              <select id="filter-sub-quiz" class="input">
+                <option value="">Tất cả bài kiểm tra</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-sub-search" class="label">Tìm MSSV / Họ tên</label>
+              <input id="filter-sub-search" type="text" placeholder="Nhập MSSV hoặc tên..." class="input" />
+            </div>
+            <div>
+              <label for="filter-sub-status" class="label">Trạng thái</label>
+              <select id="filter-sub-status" class="input">
+                <option value="">Tất cả trạng thái</option>
+                <option value="pending">Chờ chấm</option>
+                <option value="graded">Đã chấm</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <p class="text-xs text-slate-500">
+              Chọn một bài kiểm tra ở bộ lọc phía trên để bật nút <strong>Chấm tự động</strong> (dựa theo cột <code class="px-1 py-0.5 bg-slate-100 rounded font-mono">DapAnDung</code>).
+            </p>
+            <button id="btn-auto-grade" type="button" disabled class="btn btn-success btn-sm shrink-0">
+              Chấm tự động bài chưa chấm
+            </button>
+          </div>
+
+          <div id="submissions-table-container" class="rounded-xl border border-slate-200 overflow-hidden"></div>
+        </div>
+
+        <!-- ==================== TAB 2: QUẢN LÝ BÀI KIỂM TRA ==================== -->
+        <div id="teacher-panel-quizzes" data-tab-panel="teacher" class="hidden p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Danh sách bài kiểm tra</h2>
+              <p class="text-xs text-slate-500">Dữ liệu lưu trong tab <code class="px-1 py-0.5 bg-slate-100 rounded font-mono">BaiKiemTra</code> & <code class="px-1 py-0.5 bg-slate-100 rounded font-mono">CauHoi</code>. Chỉ các bài ở trạng thái <strong>Đang mở</strong> mới hiển thị với sinh viên.</p>
+            </div>
+            <button id="btn-new-quiz" type="button" class="btn btn-primary btn-sm shrink-0">
+              + Tạo bài kiểm tra
+            </button>
+          </div>
+          <div id="quizzes-list-container" class="space-y-3"></div>
+        </div>
+
+        <!-- ==================== TAB 3: QUẢN LÝ TÀI KHOẢN ==================== -->
+        <div id="teacher-panel-accounts" data-tab-panel="teacher" class="hidden p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+              <button id="btn-role-student" type="button" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition">
+                Sinh viên
+              </button>
+              <button id="btn-role-teacher" type="button" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                Giáo viên
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="filter-account-search" type="text" placeholder="Tìm mã / họ tên / lớp..." class="input w-56 py-1.5 text-xs" />
+              <button id="btn-add-account" type="button" class="btn btn-primary btn-sm">+ Thêm tài khoản</button>
+              <button id="btn-bulk-accounts" type="button" class="btn btn-outline btn-sm">Nhập hàng loạt (Excel)</button>
+            </div>
+          </div>
+
+          <div id="accounts-table-container" class="rounded-xl border border-slate-200 overflow-hidden"></div>
+        </div>
+
+        <!-- ==================== TAB 4: CÀI ĐẶT ỨNG DỤNG ==================== -->
+        <div id="teacher-panel-settings" data-tab-panel="teacher" class="hidden p-5 sm:p-6">
+          <form id="form-app-settings" class="max-w-3xl space-y-6">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Cài đặt hệ thống</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Các thông số được lưu trực tiếp trong tab <code class="px-1 py-0.5 bg-slate-100 rounded font-mono">CaiDat</code> của Google Sheet database.</p>
+            </div>
+
+            <!-- Nhóm 1: Thông tin trang web -->
+            <div class="rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
+              <h3 class="text-sm font-bold text-slate-900">Thông tin trang web</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="set-siteTitle" class="label">Tên ứng dụng</label>
+                  <input id="set-siteTitle" type="text" required class="input" />
+                </div>
+                <div>
+                  <label for="set-siteSubtitle" class="label">Mô tả ngắn</label>
+                  <input id="set-siteSubtitle" type="text" class="input" />
+                </div>
+              </div>
+              <div>
+                <label for="set-announcement" class="label">Thông báo hiển thị cho sinh viên (để trống nếu không có)</label>
+                <textarea id="set-announcement" rows="2" placeholder="Ví dụ: Buổi học hôm nay làm bài kiểm tra 15 phút lúc 09:00..." class="input"></textarea>
+              </div>
+            </div>
+
+            <!-- Nhóm 2: Thông số bài làm mặc định -->
+            <div class="rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
+              <h3 class="text-sm font-bold text-slate-900">Thông số bài kiểm tra mặc định</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="set-defaultDurationMinutes" class="label">Thời gian làm bài mặc định (phút, 0 = không giới hạn)</label>
+                  <input id="set-defaultDurationMinutes" type="number" min="0" step="1" required class="input" />
+                </div>
+                <div>
+                  <label for="set-defaultMaxScore" class="label">Thang điểm mặc định</label>
+                  <input id="set-defaultMaxScore" type="number" min="1" step="0.5" required class="input" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <label class="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
+                  <input id="set-shuffleOptions" type="checkbox" class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span>Đảo thứ tự phương án A/B/C/D mỗi lượt làm bài</span>
+                </label>
+                <label class="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
+                  <input id="set-defaultShuffleQuestions" type="checkbox" class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span>Mặc định đảo thứ tự câu hỏi</span>
+                </label>
+                <label class="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
+                  <input id="set-allowMultipleSubmissions" type="checkbox" class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span>Cho phép sinh viên nộp 1 bài nhiều lần</span>
+                </label>
+                <label class="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
+                  <input id="set-showResultsToStudents" type="checkbox" class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span>Cho phép sinh viên xem điểm & nhận xét sau khi chấm</span>
+                </label>
+                <label class="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer sm:col-span-2">
+                  <input id="set-autoGradeOnSubmit" type="checkbox" class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span>Tự động chấm điểm ngay khi sinh viên nộp bài (nếu đề có đáp án đúng)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Nhóm 3: Bảo mật & phiên đăng nhập -->
+            <div class="rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
+              <h3 class="text-sm font-bold text-slate-900">Bảo mật & phiên đăng nhập</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="set-minPasswordLength" class="label">Độ dài tối thiểu khi đổi mật khẩu (tối thiểu 4)</label>
+                  <input id="set-minPasswordLength" type="number" min="4" max="32" step="1" required class="input" />
+                </div>
+                <div>
+                  <label for="set-sessionHours" class="label">Thời gian giữ phiên đăng nhập (1 – 6 giờ)</label>
+                  <input id="set-sessionHours" type="number" min="1" max="6" step="0.5" required class="input" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button id="btn-save-settings" type="submit" class="btn btn-primary px-6">
+                Lưu cài đặt
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+    <span data-site-title>Kiểm Tra Trắc Nghiệm</span> • Trang Quản Lý Giáo Viên
+  </footer>
+
+  <!-- ==================== MODAL CHẤM ĐIỂM BÀI LÀM ==================== -->
+  <div id="modal-teacher-grade" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h3 id="grade-modal-title" class="text-lg font-bold text-slate-900 truncate"></h3>
+          <p id="grade-modal-meta" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="btn-close-grade-modal" type="button" class="btn btn-outline btn-sm">Đóng</button>
+      </div>
+
+      <div id="grade-modal-answers" class="p-6 overflow-y-auto space-y-3 flex-1 bg-slate-50"></div>
+
+      <form id="form-grade-submission" class="p-5 border-t border-slate-200 bg-white space-y-3">
+        <div id="grade-auto-suggestion" class="hidden text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl px-3.5 py-2"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-3">
+            <label for="grade-score" class="label">Điểm số</label>
+            <input id="grade-score" type="number" step="0.01" min="0" required class="input" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="grade-max" class="label">Thang điểm</label>
+            <input id="grade-max" type="number" step="0.5" min="1" value="10" required class="input" />
+          </div>
+          <div class="sm:col-span-7">
+            <label for="grade-note" class="label">Nhận xét của giáo viên</label>
+            <input id="grade-note" type="text" placeholder="Ví dụ: Làm bài tốt..." class="input" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="btn-cancel-grade" type="button" class="btn btn-outline">Hủy</button>
+          <button id="btn-save-grade" type="submit" class="btn btn-primary">Lưu điểm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TẠO / SỬA BÀI KIỂM TRA ==================== -->
+  <div id="modal-quiz-editor" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+        <h3 id="quiz-editor-title" class="text-lg font-bold text-slate-900">Tạo bài kiểm tra</h3>
+        <button id="btn-close-quiz-editor" type="button" class="btn btn-outline btn-sm">Đóng</button>
+      </div>
+
+      <form id="form-quiz-editor" class="flex-1 overflow-y-auto p-6 space-y-6">
+        <!-- Thông tin chung -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label for="qe-id" class="label">Mã bài kiểm tra <span class="text-rose-500">*</span></label>
+            <input id="qe-id" type="text" required placeholder="VD: buoi-01" class="input font-mono" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="qe-title" class="label">Tên bài kiểm tra <span class="text-rose-500">*</span></label>
+            <input id="qe-title" type="text" required placeholder="Kiểm tra chuyên cần Buổi 01" class="input" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="qe-description" class="label">Mô tả ngắn</label>
+            <input id="qe-description" type="text" placeholder="Nội dung kiến thức..." class="input" />
+          </div>
+          <div>
+            <label for="qe-pass" class="label">Pass bài thi <span class="text-rose-500">*</span></label>
+            <input id="qe-pass" type="text" required placeholder="VD: BUOI01@2026" class="input font-mono" />
+          </div>
+          <div>
+            <label for="qe-duration" class="label">Thời gian (phút, trống = mặc định)</label>
+            <input id="qe-duration" type="number" min="0" step="1" placeholder="Dùng mặc định" class="input" />
+          </div>
+          <div>
+            <label for="qe-maxScore" class="label">Thang điểm (trống = mặc định)</label>
+            <input id="qe-maxScore" type="number" min="1" step="0.5" placeholder="Dùng mặc định" class="input" />
+          </div>
+          <div>
+            <label for="qe-shuffle" class="label">Đảo thứ tự câu hỏi</label>
+            <select id="qe-shuffle" class="input">
+              <option value="">Dùng cài đặt mặc định</option>
+              <option value="TRUE">Có đảo câu hỏi</option>
+              <option value="FALSE">Giữ nguyên thứ tự</option>
+            </select>
+          </div>
+          <div>
+            <label for="qe-status" class="label">Trạng thái</label>
+            <select id="qe-status" class="input">
+              <option value="CLOSED">Đang đóng (CLOSED)</option>
+              <option value="OPEN">Đang mở (OPEN)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Danh sách câu hỏi -->
+        <div class="space-y-3 pt-2 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Danh sách câu hỏi (<span id="qe-question-count">0</span>)</h4>
+              <p class="text-xs text-slate-500">Mỗi câu cần ít nhất 2 phương án. Cột Đáp án đúng (A/B/C/D) là tùy chọn để chấm tự động.</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-toggle-paste-questions" type="button" class="btn btn-outline btn-sm">Dán từ Excel</button>
+              <button id="btn-add-question-row" type="button" class="btn btn-primary btn-sm">+ Thêm câu hỏi</button>
+            </div>
+          </div>
+
+          <!-- Khung dán câu hỏi từ Excel -->
+          <div id="qe-paste-box" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <p class="text-xs text-slate-600">
+              Copy các dòng từ Excel/Google Sheets theo thứ tự cột:
+              <code class="px-1 py-0.5 bg-white border rounded font-mono">id | question | A | B | C | D | DapAnDung</code>
+              (hoặc bỏ cột <code class="font-mono">id</code>, hệ thống tự đánh số).
+            </p>
+            <textarea id="qe-paste-text" rows="4" placeholder="Dán dữ liệu câu hỏi vào đây..." class="input font-mono text-xs"></textarea>
+            <div class="flex justify-end gap-2">
+              <button id="btn-apply-paste-questions" type="button" class="btn btn-dark btn-sm">Thêm vào danh sách</button>
+            </div>
+          </div>
+
+          <div id="qe-questions-list" class="space-y-3"></div>
+        </div>
+
+        <div id="quiz-editor-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700"></div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button id="btn-cancel-quiz-editor" type="button" class="btn btn-outline">Hủy</button>
+          <button id="btn-save-quiz" type="submit" class="btn btn-primary px-6">Lưu bài kiểm tra</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL THÊM / SỬA 1 TÀI KHOẢN ==================== -->
+  <div id="modal-account-editor" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <h3 id="account-editor-title" class="text-lg font-bold text-slate-900">Thêm tài khoản</h3>
+      <form id="form-account-editor" class="space-y-3.5">
+        <div>
+          <label id="ae-id-label" for="ae-id" class="label">MSSV <span class="text-rose-500">*</span></label>
+          <input id="ae-id" type="text" required class="input font-mono" />
+        </div>
+        <div>
+          <label for="ae-hoTen" class="label">Họ và tên</label>
+          <input id="ae-hoTen" type="text" placeholder="Nguyễn Văn A" class="input" />
+        </div>
+        <div>
+          <label id="ae-extra-label" for="ae-extra" class="label">Lớp</label>
+          <input id="ae-extra" type="text" class="input" />
+        </div>
+        <div id="ae-password-group">
+          <label for="ae-password" class="label">Mật khẩu ban đầu (để trống = trùng mã số)</label>
+          <input id="ae-password" type="text" placeholder="Mặc định trùng MSSV/MSNV" class="input" />
+        </div>
+        <div id="ae-status-group" class="hidden">
+          <label for="ae-status" class="label">Trạng thái</label>
+          <select id="ae-status" class="input">
+            <option value="ACTIVE">Đang hoạt động (ACTIVE)</option>
+            <option value="LOCKED">Đã khóa (LOCKED)</option>
+          </select>
+        </div>
+        <div id="account-editor-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btn-cancel-account" type="button" class="btn btn-outline">Hủy</button>
+          <button id="btn-save-account" type="submit" class="btn btn-primary">Lưu tài khoản</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL NHẬP HÀNG LOẠT TÀI KHOẢN ==================== -->
+  <div id="modal-bulk-accounts" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-4">
+      <div>
+        <h3 id="bulk-accounts-title" class="text-lg font-bold text-slate-900">Nhập hàng loạt tài khoản</h3>
+        <p id="bulk-accounts-hint" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <form id="form-bulk-accounts" class="space-y-3.5">
+        <textarea id="bulk-accounts-text" rows="8" required placeholder="22110001, Nguyễn Văn A, 22CT111, 123456&#10;22110002, Trần Thị B, 22CT111" class="input font-mono text-xs"></textarea>
+        <div id="bulk-accounts-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700"></div>
+        <div class="flex justify-end gap-2">
+          <button id="btn-cancel-bulk" type="button" class="btn btn-outline">Hủy</button>
+          <button id="btn-save-bulk" type="submit" class="btn btn-primary">Thêm danh sách</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ĐỔI MẬT KHẨU ==================== -->
+  <div id="modal-change-password" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div>
+        <h3 class="text-lg font-bold text-slate-900">Đổi mật khẩu</h3>
+        <p id="change-password-hint" class="text-xs text-slate-500 mt-0.5">Mật khẩu mới tối thiểu 6 ký tự.</p>
+      </div>
+      <form id="form-change-password" class="space-y-3.5">
+        <div>
+          <label for="input-old-password" class="label">Mật khẩu hiện tại</label>
+          <input id="input-old-password" type="password" required autocomplete="current-password" class="input" />
+        </div>
+        <div>
+          <label for="input-new-password" class="label">Mật khẩu mới</label>
+          <input id="input-new-password" type="password" required autocomplete="new-password" class="input" />
+        </div>
+        <div>
+          <label for="input-confirm-password" class="label">Xác nhận mật khẩu mới</label>
+          <input id="input-confirm-password" type="password" required autocomplete="new-password" class="input" />
+        </div>
+        <div id="change-password-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btn-cancel-password" type="button" class="btn btn-outline">Hủy</button>
+          <button id="btn-save-password" type="submit" class="btn btn-primary">Lưu mật khẩu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="assets/scripts/teacher.js"></script>
+</body>
+</html>

@@ -1,103 +1,97 @@
-const DRAFT_PREFIX = 'quiz_draft_v1_';
-const PENDING_SUBMISSIONS_KEY = 'quiz_pending_submissions_v1';
-const TEACHER_SESSION_KEY = 'quiz_teacher_session_v1';
+const DRAFT_PREFIX = 'quiz_draft_v2_';
+const PENDING_SUBMISSIONS_KEY = 'quiz_pending_submissions_v2';
+const SESSION_PREFIX = 'quiz_session_v2_';
+const SETTINGS_CACHE_KEY = 'quiz_public_settings_v2';
 
-function buildDraftKey(quizId, mssv) {
-  const safeQuiz = String(quizId || '').trim().toLowerCase();
-  const safeMssv = String(mssv || '').trim().toLowerCase();
-  return `${DRAFT_PREFIX}${safeQuiz}_${safeMssv}`;
+function readJson(storage, key, fallback = null) {
+  try {
+    const raw = storage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
-/**
- * Lưu nháp bài làm vào localStorage để sinh viên không mất bài khi lỡ tải lại trang.
- */
+function writeJson(storage, key, value) {
+  try {
+    storage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn storage hoặc vượt giới hạn
+  }
+}
+
+function removeKey(storage, key) {
+  try {
+    storage.removeItem(key);
+  } catch {
+    // Bỏ qua
+  }
+}
+
+/* ---------- Phiên đăng nhập (sessionStorage: tự xóa khi đóng tab) ---------- */
+
+export function saveSession(role, session) {
+  writeJson(sessionStorage, SESSION_PREFIX + role, session);
+}
+
+export function loadSession(role) {
+  const session = readJson(sessionStorage, SESSION_PREFIX + role);
+  if (!session?.token) return null;
+  if (session.expiresAt && new Date(session.expiresAt).getTime() < Date.now()) {
+    removeKey(sessionStorage, SESSION_PREFIX + role);
+    return null;
+  }
+  return session;
+}
+
+export function clearSession(role) {
+  removeKey(sessionStorage, SESSION_PREFIX + role);
+}
+
+/* ---------- Cài đặt công khai (cache để hiển thị nhanh tên ứng dụng) ---------- */
+
+export function saveCachedSettings(settings) {
+  writeJson(localStorage, SETTINGS_CACHE_KEY, settings);
+}
+
+export function loadCachedSettings() {
+  return readJson(localStorage, SETTINGS_CACHE_KEY);
+}
+
+/* ---------- Nháp bài làm ---------- */
+
+function buildDraftKey(quizId, mssv) {
+  return `${DRAFT_PREFIX}${String(quizId || '').trim().toLowerCase()}_${String(mssv || '').trim().toLowerCase()}`;
+}
+
 export function saveDraft(draft) {
   if (!draft?.quizId || !draft?.mssv) return;
-  try {
-    localStorage.setItem(buildDraftKey(draft.quizId, draft.mssv), JSON.stringify(draft));
-  } catch {
-    // Bỏ qua nếu vượt giới hạn storage
-  }
+  writeJson(localStorage, buildDraftKey(draft.quizId, draft.mssv), draft);
 }
 
 export function loadDraft(quizId, mssv) {
   if (!quizId || !mssv) return null;
-  try {
-    const raw = localStorage.getItem(buildDraftKey(quizId, mssv));
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
+  return readJson(localStorage, buildDraftKey(quizId, mssv));
 }
 
 export function clearDraft(quizId, mssv) {
   if (!quizId || !mssv) return;
-  try {
-    localStorage.removeItem(buildDraftKey(quizId, mssv));
-  } catch {
-    // Bỏ qua
-  }
+  removeKey(localStorage, buildDraftKey(quizId, mssv));
 }
 
-/**
- * Lưu hàng đợi bài nộp bị lỗi mạng để cho phép gửi lại hoặc tải file dự phòng.
- */
-export function savePendingSubmission(payload) {
-  try {
-    const list = getPendingSubmissions();
-    const id = `${payload.quizId}_${payload.mssv}_${payload.submittedAt}`;
-    const filtered = list.filter((item) => item.localId !== id);
-    filtered.unshift({ localId: id, payload });
-    localStorage.setItem(PENDING_SUBMISSIONS_KEY, JSON.stringify(filtered.slice(0, 10)));
-    return id;
-  } catch {
-    return null;
-  }
-}
+/* ---------- Hàng đợi bài nộp bị lỗi mạng ---------- */
 
 export function getPendingSubmissions() {
-  try {
-    const raw = localStorage.getItem(PENDING_SUBMISSIONS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
+  return readJson(localStorage, PENDING_SUBMISSIONS_KEY, []);
 }
 
-export function removePendingSubmission(localId) {
-  if (!localId) return;
-  try {
-    const list = getPendingSubmissions().filter((item) => item.localId !== localId);
-    localStorage.setItem(PENDING_SUBMISSIONS_KEY, JSON.stringify(list));
-  } catch {
-    // Bỏ qua
-  }
+export function savePendingSubmission(payload) {
+  const list = getPendingSubmissions().filter((item) => item.payload.submissionId !== payload.submissionId);
+  list.unshift({ payload });
+  writeJson(localStorage, PENDING_SUBMISSIONS_KEY, list.slice(0, 10));
 }
 
-/**
- * Lưu phiên đăng nhập giáo viên tạm thời trong sessionStorage (tự xóa khi đóng tab).
- */
-export function saveTeacherSession(session) {
-  try {
-    sessionStorage.setItem(TEACHER_SESSION_KEY, JSON.stringify(session));
-  } catch {
-    // Bỏ qua
-  }
-}
-
-export function loadTeacherSession() {
-  try {
-    const raw = sessionStorage.getItem(TEACHER_SESSION_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearTeacherSession() {
-  try {
-    sessionStorage.removeItem(TEACHER_SESSION_KEY);
-  } catch {
-    // Bỏ qua
-  }
+export function removePendingSubmission(submissionId) {
+  const list = getPendingSubmissions().filter((item) => item.payload.submissionId !== submissionId);
+  writeJson(localStorage, PENDING_SUBMISSIONS_KEY, list);
 }

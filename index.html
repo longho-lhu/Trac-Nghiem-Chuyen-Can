@@ -3,30 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hệ Thống Kiểm Tra Trắc Nghiệm</title>
+  <title>Cổng Sinh Viên • Kiểm Tra Trắc Nghiệm</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            primary: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca'
-            }
-          }
-        }
-      }
-    };
-  </script>
   <link rel="stylesheet" href="assets/styles/custom.css" />
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased flex flex-col">
 
-  <!-- Header chung -->
+  <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
@@ -36,61 +19,119 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Kiểm Tra Trắc Nghiệm</h1>
-          <p class="text-xs text-slate-500 hidden sm:block">Đánh giá chuyên cần • Tự động đảo đáp án</p>
+          <h1 data-site-title class="text-base sm:text-lg font-bold text-slate-900 truncate">Kiểm Tra Trắc Nghiệm</h1>
+          <p data-site-subtitle class="text-xs text-slate-500 hidden sm:block truncate">Đánh giá chuyên cần</p>
         </div>
       </div>
 
-      <div id="header-actions" class="flex items-center gap-2">
-        <span id="gas-status-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
-          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span>Đang kiểm tra kết nối</span>
-        </span>
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="student-header-user" class="hidden items-center gap-2">
+          <div class="hidden md:block text-right leading-tight mr-1">
+            <div id="header-student-name" class="text-xs font-bold text-slate-900"></div>
+            <div id="header-student-meta" class="text-[11px] text-slate-500"></div>
+          </div>
+          <button type="button" data-open-change-password class="btn btn-outline btn-sm">
+            Đổi mật khẩu
+          </button>
+          <button id="btn-student-logout" type="button" class="btn btn-danger-soft btn-sm">
+            Đăng xuất
+          </button>
+        </div>
+        <a id="link-teacher-portal" href="giao-vien.html" class="btn btn-outline btn-sm">
+          Trang Giáo viên
+        </a>
       </div>
     </div>
   </header>
 
-  <!-- Vùng Toast thông báo -->
+  <!-- Toast thông báo -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- Nội dung chính -->
   <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-    <!-- ==================== MÀN HÌNH 1: TRANG CHỦ (3 TAB) ==================== -->
-    <section id="screen-home" class="space-y-6">
-
-      <!-- Banner nhắc cấu hình Google Apps Script (chỉ hiện nếu chưa dán URL vào config.js) -->
-      <div id="gas-setup-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div class="space-y-1">
-            <h2 class="text-sm font-bold text-amber-900 flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              Chưa cấu hình URL Google Apps Script Web App
-            </h2>
-            <p class="text-xs sm:text-sm text-amber-800">
-              Dán Web App URL vào <code class="px-1.5 py-0.5 bg-amber-100 rounded font-mono text-xs">assets/scripts/config.js</code> (xem hướng dẫn Mục 6 trong <code class="px-1.5 py-0.5 bg-amber-100 rounded font-mono text-xs">KE-HOACH.md</code>), hoặc nhập tạm URL bên dưới để thử nghiệm ngay trên trình duyệt này:
-            </p>
-          </div>
-        </div>
-        <form id="form-gas-override" class="mt-3 flex flex-col sm:flex-row gap-2">
-          <input
-            id="input-gas-url"
-            type="url"
-            placeholder="https://script.google.com/macros/s/.../exec"
-            class="flex-1 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-          />
-          <button
-            type="submit"
-            class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition shrink-0"
-          >
-            Lưu tạm URL
-          </button>
-        </form>
+    <!-- ==================== MÀN HÌNH 1: ĐĂNG NHẬP SINH VIÊN ==================== -->
+    <section id="screen-login" class="max-w-md mx-auto py-4 sm:py-8 space-y-5">
+      <div id="config-warning-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-900">
+        <strong>Chưa cấu hình URL Google Apps Script:</strong> Vui lòng dán Web App URL vào
+        <code class="px-1.5 py-0.5 bg-amber-100 rounded font-mono text-xs">assets/scripts/config.js</code>
+        theo hướng dẫn trong <code class="px-1.5 py-0.5 bg-amber-100 rounded font-mono text-xs">KE-HOACH.md</code>.
       </div>
 
-      <!-- Banner bài nộp lỗi mạng đang chờ gửi lại -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="text-center mb-6">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+            Cổng Sinh Viên
+          </span>
+          <h2 class="text-xl font-bold text-slate-900 mt-3">Đăng nhập tài khoản</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Đăng nhập bằng <strong>MSSV</strong> và <strong>mật khẩu riêng</strong> để làm bài và xem kết quả.
+          </p>
+        </div>
+
+        <form id="form-student-login" class="space-y-4">
+          <div>
+            <label for="login-mssv" class="label">Mã số sinh viên (MSSV) <span class="text-rose-500">*</span></label>
+            <input
+              id="login-mssv"
+              type="text"
+              required
+              autocomplete="username"
+              placeholder="Ví dụ: 22110001"
+              class="input"
+            />
+          </div>
+
+          <div>
+            <label for="login-password" class="label">Mật khẩu <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <input
+                id="login-password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Nhập mật khẩu của bạn"
+                class="input pr-16"
+              />
+              <button
+                type="button"
+                data-toggle-password="login-password"
+                class="absolute inset-y-0 right-0 px-3.5 text-xs font-medium text-slate-500 hover:text-slate-800"
+              >
+                Hiện
+              </button>
+            </div>
+          </div>
+
+          <div id="student-login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700"></div>
+
+          <button id="btn-student-login" type="submit" class="btn btn-primary w-full py-2.5">
+            Đăng nhập
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 text-xs text-slate-500 space-y-1.5">
+          <p>• Tài khoản do giảng viên cấp — sinh viên không thể tự đăng ký mới.</p>
+          <p>• Sau khi đăng nhập, bạn có thể <strong>đổi mật khẩu</strong> cá nhân bất cứ lúc nào.</p>
+          <p>• Quên mật khẩu? Liên hệ giảng viên để được đặt lại.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÀN HÌNH 2: BẢNG ĐIỀU KHIỂN SINH VIÊN ==================== -->
+    <section id="screen-dashboard" class="hidden space-y-6">
+      <!-- Thông báo từ giáo viên -->
+      <div id="student-announcement" class="hidden rounded-2xl bg-indigo-50 border border-indigo-200 p-4 sm:p-5 flex items-start gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+        </svg>
+        <div class="min-w-0">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Thông báo</div>
+          <p id="student-announcement-text" class="text-sm text-indigo-950 mt-0.5 whitespace-pre-line"></p>
+        </div>
+      </div>
+
+      <!-- Banner bài nộp lỗi mạng chờ gửi lại -->
       <div id="pending-retry-banner" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -98,208 +139,57 @@
             <p id="pending-retry-desc" class="text-xs sm:text-sm text-rose-700 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-retry-all-pending" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition">
+            <button id="btn-retry-all-pending" type="button" class="btn btn-sm bg-rose-600 hover:bg-rose-700 text-white">
               Gửi lại ngay
             </button>
-            <button id="btn-download-pending" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-rose-300 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition">
-              Tải file JSON dự phòng
+            <button id="btn-download-pending" type="button" class="btn btn-outline btn-sm border-rose-300 text-rose-700 hover:bg-rose-100">
+              Tải JSON dự phòng
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Khung 3 Tab trung tâm -->
-      <div class="max-w-3xl mx-auto">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-
-          <!-- Thanh điều hướng Tab -->
-          <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50/70">
+      <!-- Khung 2 tab chính -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50/70 pr-3">
+          <div class="flex" role="tablist">
             <button
-              id="tab-btn-quiz"
               type="button"
-              data-tab="quiz"
-              class="home-tab-btn py-3.5 px-2 sm:px-4 text-xs sm:text-sm font-semibold text-indigo-600 bg-white border-b-2 border-indigo-600 transition flex items-center justify-center gap-1.5"
+              role="tab"
+              data-tab-group="student"
+              data-tab="quizzes"
+              class="tab-btn tab-active px-5 py-3.5 text-sm font-semibold"
             >
-              <span>Làm bài thi</span>
+              Bài kiểm tra đang mở
             </button>
             <button
-              id="tab-btn-lookup"
               type="button"
-              data-tab="lookup"
-              class="home-tab-btn py-3.5 px-2 sm:px-4 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition flex items-center justify-center gap-1.5"
+              role="tab"
+              data-tab-group="student"
+              data-tab="results"
+              class="tab-btn px-5 py-3.5 text-sm font-semibold"
             >
-              <span>Xem kết quả</span>
-            </button>
-            <button
-              id="tab-btn-teacher"
-              type="button"
-              data-tab="teacher"
-              class="home-tab-btn py-3.5 px-2 sm:px-4 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 border-b-2 border-transparent transition flex items-center justify-center gap-1.5"
-            >
-              <span>Giáo viên</span>
+              Kết quả của tôi
             </button>
           </div>
+          <button id="btn-student-refresh" type="button" class="btn btn-outline btn-sm">
+            Tải lại
+          </button>
+        </div>
 
-          <!-- Tab 1: Sinh viên vào làm bài -->
-          <div id="tab-panel-quiz" class="home-tab-panel p-6 sm:p-8">
-            <div class="mb-6">
-              <h2 class="text-xl font-bold text-slate-900">Đăng nhập làm bài kiểm tra</h2>
-              <p class="text-sm text-slate-500 mt-1">
-                Nhập <strong>MSSV</strong> và <strong>Pass bài thi</strong> được giảng viên cung cấp tại buổi học để hệ thống mở đúng đề.
-              </p>
-            </div>
+        <!-- Tab 1: Danh sách bài kiểm tra đang mở -->
+        <div id="student-panel-quizzes" data-tab-panel="student" class="p-5 sm:p-6">
+          <div id="open-quizzes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
 
-            <form id="form-start-quiz" class="space-y-4">
-              <div>
-                <label for="input-mssv" class="block text-sm font-medium text-slate-700 mb-1.5">
-                  Mã số sinh viên (MSSV) <span class="text-rose-500">*</span>
-                </label>
-                <input
-                  id="input-mssv"
-                  type="text"
-                  required
-                  autocomplete="off"
-                  placeholder="Ví dụ: 22110001"
-                  class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                />
-              </div>
-
-              <div>
-                <label for="input-pass" class="block text-sm font-medium text-slate-700 mb-1.5">
-                  Pass bài thi <span class="text-rose-500">*</span>
-                </label>
-                <div class="relative">
-                  <input
-                    id="input-pass"
-                    type="password"
-                    required
-                    autocomplete="off"
-                    placeholder="Nhập mật khẩu buổi học"
-                    class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                  />
-                  <button
-                    type="button"
-                    data-toggle-password="input-pass"
-                    class="absolute inset-y-0 right-0 px-3.5 text-xs font-medium text-slate-500 hover:text-slate-800"
-                  >
-                    Hiện
-                  </button>
-                </div>
-              </div>
-
-              <div id="quiz-login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700"></div>
-
-              <button
-                id="btn-start-quiz"
-                type="submit"
-                class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
-              >
-                <span>Vào làm bài</span>
-              </button>
-            </form>
-
-            <div class="mt-6 pt-5 border-t border-slate-100 text-xs text-slate-500 space-y-1">
-              <p>• 100% câu hỏi trắc nghiệm, thứ tự đáp án được đảo ngẫu nhiên tự động.</p>
-              <p>• Tiến trình làm bài được tự động lưu nháp trên trình duyệt để tránh mất bài khi tải lại trang.</p>
-              <p>• Hệ thống không công bố đáp án đúng; điểm sẽ hiển thị sau khi giảng viên chấm.</p>
-            </div>
-          </div>
-
-          <!-- Tab 2: Sinh viên xem kết quả -->
-          <div id="tab-panel-lookup" class="home-tab-panel hidden p-6 sm:p-8">
-            <div class="mb-6">
-              <h2 class="text-xl font-bold text-slate-900">Tra cứu kết quả bài làm</h2>
-              <p class="text-sm text-slate-500 mt-1">
-                Nhập <strong>MSSV</strong> để xem lại các bài kiểm tra đã nộp và điểm số sau khi giảng viên chấm.
-              </p>
-            </div>
-
-            <form id="form-lookup-results" class="flex flex-col sm:flex-row gap-3">
-              <input
-                id="input-lookup-mssv"
-                type="text"
-                required
-                autocomplete="off"
-                placeholder="Nhập MSSV của bạn (VD: 22110001)"
-                class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              />
-              <button
-                id="btn-lookup-results"
-                type="submit"
-                class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold text-sm transition shrink-0"
-              >
-                Tra cứu
-              </button>
-            </form>
-
-            <div id="lookup-error" class="hidden mt-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700"></div>
-            <div id="student-results-list" class="mt-6 space-y-3"></div>
-          </div>
-
-          <!-- Tab 3: Giáo viên đăng nhập chấm bài -->
-          <div id="tab-panel-teacher" class="home-tab-panel hidden p-6 sm:p-8">
-            <div class="mb-6">
-              <h2 class="text-xl font-bold text-slate-900">Đăng nhập Giáo viên</h2>
-              <p class="text-sm text-slate-500 mt-1">
-                Sử dụng <strong>MSNV</strong> và <strong>Mật khẩu</strong> được khai báo trong file <code class="px-1.5 py-0.5 bg-slate-100 rounded text-xs font-mono">TaiKhoanGiaoVien</code> trên Google Drive để chấm bài.
-              </p>
-            </div>
-
-            <form id="form-teacher-login" class="space-y-4">
-              <div>
-                <label for="input-teacher-msnv" class="block text-sm font-medium text-slate-700 mb-1.5">
-                  Mã số nhân viên (MSNV) <span class="text-rose-500">*</span>
-                </label>
-                <input
-                  id="input-teacher-msnv"
-                  type="text"
-                  required
-                  autocomplete="off"
-                  placeholder="Ví dụ: GV001"
-                  class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                />
-              </div>
-
-              <div>
-                <label for="input-teacher-password" class="block text-sm font-medium text-slate-700 mb-1.5">
-                  Mật khẩu giáo viên <span class="text-rose-500">*</span>
-                </label>
-                <div class="relative">
-                  <input
-                    id="input-teacher-password"
-                    type="password"
-                    required
-                    autocomplete="off"
-                    placeholder="Nhập mật khẩu giáo viên"
-                    class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                  />
-                  <button
-                    type="button"
-                    data-toggle-password="input-teacher-password"
-                    class="absolute inset-y-0 right-0 px-3.5 text-xs font-medium text-slate-500 hover:text-slate-800"
-                  >
-                    Hiện
-                  </button>
-                </div>
-              </div>
-
-              <div id="teacher-login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700"></div>
-
-              <button
-                id="btn-teacher-login"
-                type="submit"
-                class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-semibold text-sm shadow-sm transition"
-              >
-                Đăng nhập chấm bài
-              </button>
-            </form>
-          </div>
-
+        <!-- Tab 2: Kết quả đã nộp -->
+        <div id="student-panel-results" data-tab-panel="student" class="hidden p-5 sm:p-6">
+          <div id="student-results-list" class="space-y-3"></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== MÀN HÌNH 2: LÀM BÀI TRẮC NGHIỆM ==================== -->
+    <!-- ==================== MÀN HÌNH 3: LÀM BÀI TRẮC NGHIỆM ==================== -->
     <section id="screen-exam" class="hidden space-y-6">
       <!-- Thanh thông tin bài thi -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 sticky top-20 z-20">
@@ -324,11 +214,7 @@
               <div id="exam-timer-label" class="text-[11px] uppercase tracking-wider text-indigo-600 font-semibold">Thời gian</div>
               <div id="exam-timer" class="text-sm font-bold font-mono text-indigo-900">--:--</div>
             </div>
-            <button
-              id="btn-exit-exam"
-              type="button"
-              class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-medium text-slate-700 transition"
-            >
+            <button id="btn-exit-exam" type="button" class="btn btn-outline btn-sm">
               Thoát
             </button>
           </div>
@@ -353,11 +239,7 @@
               </span>
             </div>
 
-            <button
-              id="btn-open-submit"
-              type="button"
-              class="mt-5 w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition"
-            >
+            <button id="btn-open-submit" type="button" class="btn btn-primary w-full py-2.5 mt-5">
               Nộp bài kiểm tra
             </button>
           </div>
@@ -365,10 +247,9 @@
       </div>
     </section>
 
-    <!-- ==================== MÀN HÌNH 3: HOÀN THÀNH / XÁC NHẬN NỘP BÀI ==================== -->
+    <!-- ==================== MÀN HÌNH 4: XÁC NHẬN HOÀN THÀNH ==================== -->
     <section id="screen-result" class="hidden max-w-2xl mx-auto">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center">
-        <!-- Trạng thái nộp thành công -->
         <div id="result-success-view" class="space-y-5">
           <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -378,27 +259,26 @@
           <div>
             <h2 class="text-2xl font-bold text-slate-900">Nộp bài thành công!</h2>
             <p class="text-sm text-slate-500 mt-1">
-              Bài làm của bạn đã được ghi nhận lên hệ thống để giảng viên chấm điểm.
+              Bài làm của bạn đã được lưu vào hệ thống để giảng viên chấm điểm.
             </p>
           </div>
 
           <div id="result-summary-box" class="bg-slate-50 rounded-xl border border-slate-200 p-4 text-left text-sm space-y-2"></div>
 
           <div class="rounded-xl bg-indigo-50 border border-indigo-100 p-3.5 text-xs sm:text-sm text-indigo-800">
-            Hệ thống <strong>không công bố đáp án đúng</strong>. Sau khi giảng viên chấm bài, bạn có thể nhập MSSV ở mục <strong>Xem kết quả</strong> để xem điểm số.
+            Hệ thống <strong>không công bố đáp án đúng</strong>. Bạn có thể theo dõi điểm số tại mục <strong>Kết quả của tôi</strong> sau khi giảng viên chấm.
           </div>
 
           <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-            <button id="btn-go-lookup" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+            <button id="btn-go-results" type="button" class="btn btn-primary">
               Xem kết quả của tôi
             </button>
-            <button id="btn-back-home" type="button" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition">
-              Về trang chủ
+            <button id="btn-back-dashboard" type="button" class="btn btn-outline">
+              Về danh sách bài thi
             </button>
           </div>
         </div>
 
-        <!-- Trạng thái lỗi mạng khi nộp -->
         <div id="result-error-view" class="hidden space-y-5">
           <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -409,14 +289,14 @@
             <h2 class="text-xl font-bold text-slate-900">Không thể gửi bài do lỗi kết nối</h2>
             <p id="result-error-message" class="text-sm text-rose-600 mt-1"></p>
             <p class="text-xs text-slate-500 mt-2">
-              Bài làm của bạn vẫn được lưu an toàn trên trình duyệt. Hãy bấm <strong>Gửi lại</strong> hoặc tải file JSON dự phòng.
+              Bài làm vẫn được lưu an toàn trên trình duyệt. Hãy bấm <strong>Gửi lại</strong> hoặc tải file JSON dự phòng.
             </p>
           </div>
           <div class="flex flex-col sm:flex-row gap-3 justify-center">
-            <button id="btn-retry-submit" type="button" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">
+            <button id="btn-retry-submit" type="button" class="btn bg-rose-600 hover:bg-rose-700 text-white">
               Gửi lại bài làm
             </button>
-            <button id="btn-download-backup" type="button" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition">
+            <button id="btn-download-backup" type="button" class="btn btn-outline">
               Tải file JSON dự phòng
             </button>
           </div>
@@ -424,89 +304,50 @@
       </div>
     </section>
 
-    <!-- ==================== MÀN HÌNH 4: BẢNG CHẤM BÀI GIÁO VIÊN ==================== -->
-    <section id="screen-teacher" class="hidden space-y-6">
-      <!-- Thanh thông tin giáo viên -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-900 text-white">
-            Chế độ Giáo viên
-          </span>
-          <h2 id="teacher-welcome" class="text-lg sm:text-xl font-bold text-slate-900 mt-1"></h2>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="btn-teacher-refresh" type="button" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-700 transition">
-            Tải lại danh sách
-          </button>
-          <button id="btn-teacher-logout" type="button" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold transition">
-            Đăng xuất
-          </button>
-        </div>
-      </div>
-
-      <!-- Thống kê nhanh -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tổng số bài nộp</p>
-          <p id="stat-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Chờ chấm</p>
-          <p id="stat-pending" class="text-2xl font-bold text-amber-600 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Đã chấm</p>
-          <p id="stat-graded" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
-        </div>
-      </div>
-
-      <!-- Bộ lọc & chấm tự động -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label for="teacher-filter-quiz" class="block text-xs font-semibold text-slate-600 mb-1">Lọc theo bài kiểm tra</label>
-            <select id="teacher-filter-quiz" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="">Tất cả bài kiểm tra</option>
-            </select>
-          </div>
-          <div>
-            <label for="teacher-filter-mssv" class="block text-xs font-semibold text-slate-600 mb-1">Tìm theo MSSV</label>
-            <input id="teacher-filter-mssv" type="text" placeholder="Nhập MSSV..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div>
-            <label for="teacher-filter-status" class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái</label>
-            <select id="teacher-filter-status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="">Tất cả trạng thái</option>
-              <option value="pending">Chờ chấm</option>
-              <option value="graded">Đã chấm</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
-          <p class="text-xs text-slate-500">
-            Mẹo: Nếu tab <code class="px-1 py-0.5 bg-slate-100 rounded font-mono">CauHoi</code> của đề có cột G (<code class="px-1 py-0.5 bg-slate-100 rounded font-mono">DapAnDung</code>), hãy chọn bài kiểm tra phía trên rồi bấm Chấm tự động.
-          </p>
-          <button
-            id="btn-auto-grade"
-            type="button"
-            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold transition shrink-0"
-          >
-            Chấm tự động bài chưa chấm
-          </button>
-        </div>
-      </div>
-
-      <!-- Danh sách bài nộp -->
-      <div id="teacher-submissions-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
-    </section>
-
   </main>
 
   <!-- Footer -->
   <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-    Hệ thống Kiểm tra Trắc nghiệm • HTML / Tailwind CSS / JavaScript + Google Apps Script
+    <span data-site-title>Kiểm Tra Trắc Nghiệm</span> • Cổng Sinh Viên •
+    <a href="giao-vien.html" class="text-indigo-600 hover:underline font-medium">Dành cho Giáo viên</a>
   </footer>
+
+  <!-- ==================== MODAL NHẬP PASS VÀO BÀI THI ==================== -->
+  <div id="modal-quiz-pass" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div>
+        <h3 id="modal-pass-title" class="text-lg font-bold text-slate-900">Nhập Pass bài thi</h3>
+        <p id="modal-pass-desc" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <form id="form-quiz-pass" class="space-y-4">
+        <div>
+          <label for="input-quiz-pass" class="label">Pass bài thi (giảng viên cung cấp) <span class="text-rose-500">*</span></label>
+          <div class="relative">
+            <input
+              id="input-quiz-pass"
+              type="password"
+              required
+              autocomplete="off"
+              placeholder="Nhập mật khẩu buổi học"
+              class="input pr-16"
+            />
+            <button
+              type="button"
+              data-toggle-password="input-quiz-pass"
+              class="absolute inset-y-0 right-0 px-3.5 text-xs font-medium text-slate-500 hover:text-slate-800"
+            >
+              Hiện
+            </button>
+          </div>
+        </div>
+        <div id="quiz-pass-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btn-cancel-quiz-pass" type="button" class="btn btn-outline">Hủy</button>
+          <button id="btn-confirm-quiz-pass" type="submit" class="btn btn-primary">Bắt đầu làm bài</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- ==================== MODAL XÁC NHẬN NỘP BÀI ==================== -->
   <div id="modal-confirm-submit" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -514,17 +355,13 @@
       <h3 class="text-lg font-bold text-slate-900">Xác nhận nộp bài?</h3>
       <p id="modal-confirm-text" class="text-sm text-slate-600"></p>
       <div class="flex justify-end gap-2 pt-2">
-        <button id="btn-cancel-submit" type="button" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-700 transition">
-          Làm tiếp
-        </button>
-        <button id="btn-confirm-submit" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-sm font-semibold text-white transition">
-          Xác nhận nộp
-        </button>
+        <button id="btn-cancel-submit" type="button" class="btn btn-outline">Làm tiếp</button>
+        <button id="btn-confirm-submit" type="button" class="btn btn-primary">Xác nhận nộp</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL SINH VIÊN XEM CHI TIẾT BÀI LÀM ==================== -->
+  <!-- ==================== MODAL XEM CHI TIẾT BÀI LÀM ==================== -->
   <div id="modal-student-detail" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
@@ -532,57 +369,41 @@
           <h3 id="student-detail-title" class="text-lg font-bold text-slate-900 truncate"></h3>
           <p id="student-detail-meta" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-        <button id="btn-close-student-detail" type="button" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 text-sm font-semibold text-slate-600">
-          Đóng
-        </button>
+        <button id="btn-close-student-detail" type="button" class="btn btn-outline btn-sm">Đóng</button>
       </div>
-      <div id="student-detail-body" class="p-6 overflow-y-auto space-y-4"></div>
+      <div id="student-detail-body" class="p-6 overflow-y-auto space-y-3"></div>
     </div>
   </div>
 
-  <!-- ==================== MODAL GIÁO VIÊN CHẤM ĐIỂM ==================== -->
-  <div id="modal-teacher-grade" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <h3 id="teacher-grade-title" class="text-lg font-bold text-slate-900 truncate"></h3>
-          <p id="teacher-grade-meta" class="text-xs text-slate-500 mt-0.5"></p>
-        </div>
-        <button id="btn-close-teacher-grade" type="button" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 text-sm font-semibold text-slate-600">
-          Đóng
-        </button>
+  <!-- ==================== MODAL ĐỔI MẬT KHẨU ==================== -->
+  <div id="modal-change-password" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div>
+        <h3 class="text-lg font-bold text-slate-900">Đổi mật khẩu</h3>
+        <p id="change-password-hint" class="text-xs text-slate-500 mt-0.5">Mật khẩu mới tối thiểu 6 ký tự.</p>
       </div>
-
-      <div id="teacher-grade-answers" class="p-6 overflow-y-auto space-y-3 flex-1 bg-slate-50"></div>
-
-      <form id="form-teacher-grade" class="p-5 border-t border-slate-200 bg-white space-y-3">
-        <div id="teacher-auto-suggestion" class="hidden text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl px-3.5 py-2"></div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-3">
-            <label for="input-grade-score" class="block text-xs font-semibold text-slate-700 mb-1">Điểm số</label>
-            <input id="input-grade-score" type="number" step="0.01" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="input-grade-max" class="block text-xs font-semibold text-slate-700 mb-1">Thang điểm</label>
-            <input id="input-grade-max" type="number" step="0.5" min="1" value="10" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div class="sm:col-span-7">
-            <label for="input-grade-note" class="block text-xs font-semibold text-slate-700 mb-1">Nhận xét của giáo viên</label>
-            <input id="input-grade-note" type="text" placeholder="Ví dụ: Làm bài tốt..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
+      <form id="form-change-password" class="space-y-3.5">
+        <div>
+          <label for="input-old-password" class="label">Mật khẩu hiện tại</label>
+          <input id="input-old-password" type="password" required autocomplete="current-password" class="input" />
         </div>
-        <div class="flex justify-end gap-2">
-          <button id="btn-cancel-grade" type="button" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-slate-700">
-            Hủy
-          </button>
-          <button id="btn-save-grade" type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-sm font-semibold text-white">
-            Lưu điểm
-          </button>
+        <div>
+          <label for="input-new-password" class="label">Mật khẩu mới</label>
+          <input id="input-new-password" type="password" required autocomplete="new-password" class="input" />
+        </div>
+        <div>
+          <label for="input-confirm-password" class="label">Xác nhận mật khẩu mới</label>
+          <input id="input-confirm-password" type="password" required autocomplete="new-password" class="input" />
+        </div>
+        <div id="change-password-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btn-cancel-password" type="button" class="btn btn-outline">Hủy</button>
+          <button id="btn-save-password" type="submit" class="btn btn-primary">Lưu mật khẩu</button>
         </div>
       </form>
     </div>
   </div>
 
-  <script type="module" src="assets/scripts/app.js"></script>
+  <script type="module" src="assets/scripts/student.js"></script>
 </body>
 </html>
