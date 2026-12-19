@@ -688,6 +688,48 @@ function doPost(e) {
 
 ---
 
+## 6.1. Hướng dẫn triển khai Frontend lên GitHub Pages
+
+> Repo: `git@github.com:longho-lhu/Trac-Nghiem-Chuyen-Can.git` — Trang web sau khi deploy: `https://longho-lhu.github.io/Trac-Nghiem-Chuyen-Can/`
+
+### Bước 1: Cấu hình URL Google Apps Script
+1. Hoàn tất **Mục 6** và copy **Web app URL** (dạng `https://script.google.com/macros/s/.../exec`).
+2. Mở `assets/scripts/config.js`, gán URL vào hằng `DEFAULT_GAS_WEB_APP_URL`.
+3. Lưu file rồi đẩy code lên GitHub:
+
+```bash
+git add -A
+git commit -m "Cap nhat URL Apps Script"
+git push
+```
+
+### Bước 2: Bật GitHub Pages
+1. Vào repo trên GitHub → **Settings** → **Pages** (menu bên trái).
+2. Mục **Build and deployment** → **Source**: chọn **Deploy from a branch**.
+3. Mục **Branch**: chọn **`main`**, thư mục **`/ (root)`** → nhấn **Save**.
+4. Chờ khoảng 1–2 phút (theo dõi tại tab **Actions**, workflow `pages build and deployment`). Khi xong, trang **Settings → Pages** hiển thị đường dẫn website.
+
+### Bước 3: Kiểm tra sau khi deploy
+1. Mở `https://longho-lhu.github.io/Trac-Nghiem-Chuyen-Can/` (nếu cache cũ, nhấn `Ctrl + F5`).
+2. Thử lần lượt: **Làm bài** (MSSV + Pass), **Xem kết quả** (MSSV), **Giáo viên chấm bài** (MSNV + mật khẩu).
+3. Nếu lỗi, nhấn `F12` → tab **Console/Network** để xem; các lỗi thường gặp:
+
+| Triệu chứng | Nguyên nhân & cách xử lý |
+| :--- | :--- |
+| Trang 404 | Chưa bật Pages hoặc chọn sai nhánh/thư mục; `index.html` phải nằm ở thư mục gốc repo. |
+| Mất giao diện / không chạy JS | Đường dẫn file trong `index.html` phải là đường dẫn tương đối (`assets/...`), không bắt đầu bằng `/`. |
+| Lỗi CORS / không gọi được API | Apps Script chưa deploy với **Execute as: Me** và **Who has access: Anyone**; kiểm tra lại URL kết thúc bằng `/exec`. |
+| Đã sửa `Code.gs` nhưng không đổi | Phải **Manage deployments → Edit → New version → Deploy** (xem Mục 6, Bước 5). |
+| Đã push nhưng web chưa cập nhật | Đợi workflow ở tab **Actions** chạy xong rồi nhấn `Ctrl + F5`. |
+
+### Bước 4 (Tùy chọn): Dùng tên miền riêng
+Tại **Settings → Pages → Custom domain**, nhập tên miền, trỏ bản ghi `CNAME` về `longho-lhu.github.io`, rồi bật **Enforce HTTPS**.
+
+> [!NOTE]
+> Repo public thì mã nguồn ai cũng xem được. Vì vậy **không** ghi `pass` bài thi hay mật khẩu giáo viên vào code — các thông tin này chỉ nằm trong Google Sheet và được kiểm tra ở Apps Script.
+
+---
+
 ## 7. Lộ trình triển khai
 
 - [x] **Bước 1:** Tạo cấu trúc file frontend ([index.html](file:///c:/Users/Admin/Desktop/danh-gia-chuyen-can/index.html), [custom.css](file:///c:/Users/Admin/Desktop/danh-gia-chuyen-can/assets/styles/custom.css), [config.js](file:///c:/Users/Admin/Desktop/danh-gia-chuyen-can/assets/scripts/config.js), [api.js](file:///c:/Users/Admin/Desktop/danh-gia-chuyen-can/assets/scripts/api.js), [shuffler.js](file:///c:/Users/Admin/Desktop/danh-gia-chuyen-can/assets/scripts/shuffler.js), [storage.js](file:///c:/Users/Admin/Desktop/danh-gia-chuyen-can/assets/scripts/storage.js), [ui.js](file:///c:/Users/Admin/Desktop/danh-gia-chuyen-can/assets/scripts/ui.js), [app.js](file:///c:/Users/Admin/Desktop/danh-gia-chuyen-can/assets/scripts/app.js)).
@@ -712,3 +754,4 @@ Mỗi khi bổ sung chức năng, thay đổi cấu trúc dữ liệu, hoặc ch
 - **2026-12-19 (Bổ sung chức năng Xem kết quả & Giáo viên chấm bài):** Thêm chức năng **sinh viên nhập MSSV xem lại bài làm & điểm số**; thêm chức năng **giáo viên đăng nhập bằng MSSV/Mã GV và mật khẩu từ file Google Sheet `TaiKhoanGiaoVien` trên Drive** để chấm bài (thủ công hoặc chấm tự động theo cột G `DapAnDung`) và cập nhật điểm trực tiếp vào file `.json` bài làm trên Drive (`KE-HOACH.md`, cập nhật kiến trúc, cấu trúc JSON, 4 màn hình UI và `Code.gs`).
 - **2026-12-19 (Cập nhật định danh đăng nhập Giáo viên):** Đổi thông tin đăng nhập của giáo viên từ `MSSV / Mã GV` sang **`MSNV`** (`msnv` trong tab `GiaoVien` của `TaiKhoanGiaoVien`, `teacherLogin`, và trường `gradedBy` lưu trong file bài làm) trong [KE-HOACH.md](file:///c:/Users/Admin/Desktop/danh-gia-chuyen-can/KE-HOACH.md).
 - **2026-12-19 (Triển khai hoàn chỉnh mã nguồn Frontend):** Xây dựng toàn bộ giao diện Tailwind CSS và logic JavaScript thuần (`index.html`, `assets/styles/custom.css`, `assets/scripts/config.js`, `assets/scripts/api.js`, `assets/scripts/shuffler.js`, `assets/scripts/storage.js`, `assets/scripts/ui.js`, `assets/scripts/app.js`), hỗ trợ đầy đủ 4 màn hình (Làm bài thi đảo đáp án + lưu nháp + đếm giờ + dự phòng mất mạng, Tra cứu kết quả theo MSSV, Xác nhận nộp bài không lộ đáp án, và Bảng chấm bài Giáo viên bằng MSNV).
+- **2026-12-19 (Bổ sung hướng dẫn GitHub Pages):** Thêm **Mục 6.1: Hướng dẫn triển khai Frontend lên GitHub Pages** (cấu hình URL Apps Script, bật Pages, kiểm tra và xử lý lỗi thường gặp) trong [KE-HOACH.md](file:///c:/Users/Admin/Desktop/danh-gia-chuyen-can/KE-HOACH.md).
