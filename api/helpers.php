@@ -53,7 +53,7 @@ function sendCorsHeaders(): void
     }
 }
 
-function strVal(mixed $v): string
+function cleanStr(mixed $v): string
 {
     if ($v === null) {
         return '';
@@ -66,7 +66,7 @@ function toBool(mixed $v, bool $fallback = false): bool
     if (is_bool($v)) {
         return $v;
     }
-    $s = strtoupper(strVal($v));
+    $s = strtoupper(cleanStr($v));
     if (in_array($s, ['TRUE', '1', 'YES', 'CO'], true)) {
         return true;
     }
@@ -78,7 +78,7 @@ function toBool(mixed $v, bool $fallback = false): bool
 
 function toFloat(mixed $v, float $fallback): float
 {
-    $s = str_replace(',', '.', strVal($v));
+    $s = str_replace(',', '.', cleanStr($v));
     if ($s === '' || !is_numeric($s)) {
         return $fallback;
     }
@@ -115,16 +115,16 @@ function getSettings(): array
 
     $stmt = db()->query('SELECT key_name, value FROM cai_dat');
     foreach ($stmt->fetchAll() as $row) {
-        $k = strVal($row['key_name']);
+        $k = cleanStr($row['key_name']);
         if ($k !== '') {
             $raw[$k] = $row['value'];
         }
     }
 
     return [
-        'siteTitle'                => strVal($raw['siteTitle']) ?: 'Kiểm Tra Trắc Nghiệm',
-        'siteSubtitle'             => strVal($raw['siteSubtitle']),
-        'announcement'             => strVal($raw['announcement']),
+        'siteTitle'                => cleanStr($raw['siteTitle']) ?: 'Kiểm Tra Trắc Nghiệm',
+        'siteSubtitle'             => cleanStr($raw['siteSubtitle']),
+        'announcement'             => cleanStr($raw['announcement']),
         'defaultDurationMinutes'   => (int) max(0, round(toFloat($raw['defaultDurationMinutes'], 15))),
         'defaultMaxScore'          => max(1.0, toFloat($raw['defaultMaxScore'], 10)),
         'defaultShuffleQuestions'  => toBool($raw['defaultShuffleQuestions'], false),
@@ -166,7 +166,7 @@ function saveSettings(array $values): void
         }
         $stmt->execute([
             ':k' => $key,
-            ':v' => strVal($v),
+            ':v' => cleanStr($v),
             ':m' => $def[2],
         ]);
     }
@@ -191,7 +191,7 @@ function findAccount(string $role, string $id): ?array
 {
     $meta = accountMeta($role);
     $stmt = db()->prepare("SELECT * FROM `{$meta['table']}` WHERE `{$meta['idCol']}` = :id LIMIT 1");
-    $stmt->execute([':id' => strVal($id)]);
+    $stmt->execute([':id' => cleanStr($id)]);
     $row = $stmt->fetch();
     return $row ?: null;
 }
@@ -200,24 +200,24 @@ function publicAccount(string $role, array $row): array
 {
     $meta = accountMeta($role);
     $out = [
-        'id'         => strVal($row[$meta['idCol']]),
-        'hoTen'      => strVal($row['ho_ten']),
-        'trangThai'  => strtoupper(strVal($row['trang_thai'])) ?: 'ACTIVE',
+        'id'         => cleanStr($row[$meta['idCol']]),
+        'hoTen'      => cleanStr($row['ho_ten']),
+        'trangThai'  => strtoupper(cleanStr($row['trang_thai'])) ?: 'ACTIVE',
         'ngayTao'    => mysqlToIso($row['ngay_tao'] ?? null) ?? '',
         'capNhatLuc' => mysqlToIso($row['cap_nhat_luc'] ?? null) ?? '',
     ];
     if ($role === 'student') {
-        $out['lop'] = strVal($row['lop'] ?? '');
+        $out['lop'] = cleanStr($row['lop'] ?? '');
     }
     if ($role === 'teacher') {
-        $out['email'] = strVal($row['email'] ?? '');
+        $out['email'] = cleanStr($row['email'] ?? '');
     }
     return $out;
 }
 
 function isAccountActive(array $row): bool
 {
-    $status = strtoupper(strVal($row['trang_thai'] ?? 'ACTIVE'));
+    $status = strtoupper(cleanStr($row['trang_thai'] ?? 'ACTIVE'));
     return $status === '' || $status === 'ACTIVE';
 }
 
@@ -239,8 +239,8 @@ function createSession(string $role, array $row): array
     $stmt->execute([
         ':token'  => $token,
         ':role'   => $role,
-        ':uid'    => strVal($row[$meta['idCol']]),
-        ':ho_ten' => strVal($row['ho_ten']),
+        ':uid'    => cleanStr($row[$meta['idCol']]),
+        ':ho_ten' => cleanStr($row['ho_ten']),
         ':exp'    => $expiresAt,
     ]);
 
@@ -252,7 +252,7 @@ function createSession(string $role, array $row): array
 
 function requireAuth(array $payload, ?string $expectedRole = null): array
 {
-    $token = strVal($payload['token'] ?? '');
+    $token = cleanStr($payload['token'] ?? '');
     if ($token === '') {
         throw new AppError('Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.', 'AUTH');
     }
@@ -289,7 +289,7 @@ function requireAuth(array $payload, ?string $expectedRole = null): array
 function findQuiz(string $quizId): ?array
 {
     $stmt = db()->prepare('SELECT * FROM bai_kiem_tra WHERE id = :id LIMIT 1');
-    $stmt->execute([':id' => strVal($quizId)]);
+    $stmt->execute([':id' => cleanStr($quizId)]);
     $row = $stmt->fetch();
     return $row ?: null;
 }
@@ -309,13 +309,13 @@ function resolveQuiz(array $row, array $settings): array
         : max(1.0, (float) $row['max_score']);
 
     return [
-        'id'               => strVal($row['id']),
-        'title'            => strVal($row['title']) ?: strVal($row['id']),
-        'description'      => strVal($row['description']),
+        'id'               => cleanStr($row['id']),
+        'title'            => cleanStr($row['title']) ?: cleanStr($row['id']),
+        'description'      => cleanStr($row['description']),
         'durationMinutes'  => $duration,
         'shuffleQuestions' => $shuffle,
         'maxScore'         => $maxScore,
-        'trangThai'        => strtoupper(strVal($row['trang_thai'])) === 'OPEN' ? 'OPEN' : 'CLOSED',
+        'trangThai'        => strtoupper(cleanStr($row['trang_thai'])) === 'OPEN' ? 'OPEN' : 'CLOSED',
     ];
 }
 
@@ -327,19 +327,19 @@ function quizQuestions(string $quizId, bool $includeKey = false): array
          WHERE quiz_id = :qid
          ORDER BY thu_tu ASC, id ASC'
     );
-    $stmt->execute([':qid' => strVal($quizId)]);
+    $stmt->execute([':qid' => cleanStr($quizId)]);
     $rows = $stmt->fetchAll();
 
     $out = [];
     foreach ($rows as $idx => $r) {
-        $qText = strVal($r['question']);
+        $qText = cleanStr($r['question']);
         if ($qText === '') {
             continue;
         }
         $options = [];
         $map = ['A' => $r['opt_a'], 'B' => $r['opt_b'], 'C' => $r['opt_c'], 'D' => $r['opt_d']];
         foreach (OPTION_IDS as $oid) {
-            $t = strVal($map[$oid] ?? '');
+            $t = cleanStr($map[$oid] ?? '');
             if ($t !== '') {
                 $options[] = ['id' => $oid, 'text' => $t];
             }
@@ -348,12 +348,12 @@ function quizQuestions(string $quizId, bool $includeKey = false): array
             continue;
         }
         $item = [
-            'id'       => strVal($r['id']) ?: ('q' . ($idx + 1)),
+            'id'       => cleanStr($r['id']) ?: ('q' . ($idx + 1)),
             'question' => $qText,
             'options'  => $options,
         ];
         if ($includeKey) {
-            $item['correctOptionId'] = strtoupper(strVal($r['dap_an_dung']));
+            $item['correctOptionId'] = strtoupper(cleanStr($r['dap_an_dung']));
         }
         $out[] = $item;
     }
@@ -374,21 +374,21 @@ function answerKeyMap(string $quizId): array
 function parseSubmission(array $row, bool $includeAnswers = true): array
 {
     $out = [
-        'submissionId'   => strVal($row['submission_id']),
-        'quizId'         => strVal($row['quiz_id']),
-        'quizTitle'      => strVal($row['quiz_title']),
-        'mssv'           => strVal($row['mssv']),
-        'hoTen'          => strVal($row['ho_ten']),
-        'startedAt'      => strVal($row['started_at']),
+        'submissionId'   => cleanStr($row['submission_id']),
+        'quizId'         => cleanStr($row['quiz_id']),
+        'quizTitle'      => cleanStr($row['quiz_title']),
+        'mssv'           => cleanStr($row['mssv']),
+        'hoTen'          => cleanStr($row['ho_ten']),
+        'startedAt'      => cleanStr($row['started_at']),
         'submittedAt'    => mysqlToIso($row['submitted_at'] ?? null) ?? '',
         'totalQuestions' => (int) ($row['total_questions'] ?? 0),
         'answeredCount'  => (int) ($row['answered_count'] ?? 0),
-        'status'         => strVal($row['status']) ?: 'pending',
+        'status'         => cleanStr($row['status']) ?: 'pending',
         'score'          => $row['score'] === null ? null : (float) $row['score'],
         'maxScore'       => (float) ($row['max_score'] ?? 10),
-        'teacherNote'    => strVal($row['teacher_note']),
+        'teacherNote'    => cleanStr($row['teacher_note']),
         'gradedAt'       => mysqlToIso($row['graded_at'] ?? null),
-        'gradedBy'       => $row['graded_by'] !== null ? strVal($row['graded_by']) : null,
+        'gradedBy'       => $row['graded_by'] !== null ? cleanStr($row['graded_by']) : null,
     ];
     if ($includeAnswers) {
         $decoded = json_decode((string) ($row['answers_json'] ?? '[]'), true);
@@ -401,8 +401,8 @@ function gradeAnswers(array $answers, array $keyMap, int $total, float $maxScore
 {
     $correct = 0;
     foreach ($answers as $a) {
-        $qid = strVal($a['questionId'] ?? '');
-        $sel = strtoupper(strVal($a['selectedOptionId'] ?? ''));
+        $qid = cleanStr($a['questionId'] ?? '');
+        $sel = strtoupper(cleanStr($a['selectedOptionId'] ?? ''));
         if ($qid !== '' && isset($keyMap[$qid]) && $sel === $keyMap[$qid]) {
             $correct++;
         }

@@ -12,7 +12,7 @@ function handleListOpenQuizzes(array $p): array
     // Đếm số câu hỏi theo từng bài
     $qCounts = [];
     foreach (db()->query('SELECT quiz_id, COUNT(*) AS cnt FROM cau_hoi GROUP BY quiz_id')->fetchAll() as $r) {
-        $qCounts[strtolower(strVal($r['quiz_id']))] = (int) $r['cnt'];
+        $qCounts[strtolower(cleanStr($r['quiz_id']))] = (int) $r['cnt'];
     }
 
     // Các bài sinh viên này đã nộp
@@ -20,7 +20,7 @@ function handleListOpenQuizzes(array $p): array
     $stmtSub = db()->prepare('SELECT DISTINCT quiz_id FROM bai_lam WHERE mssv = :mssv');
     $stmtSub->execute([':mssv' => $mssv]);
     foreach ($stmtSub->fetchAll() as $r) {
-        $submitted[strtolower(strVal($r['quiz_id']))] = true;
+        $submitted[strtolower(cleanStr($r['quiz_id']))] = true;
     }
 
     $stmt = db()->query("SELECT * FROM bai_kiem_tra WHERE trang_thai = 'OPEN' ORDER BY ngay_tao DESC");
@@ -62,7 +62,7 @@ function handleStartQuiz(array $p): array
 {
     $auth = requireAuth($p, 'student');
     $settings = getSettings();
-    $row = findQuiz(strVal($p['quizId'] ?? ''));
+    $row = findQuiz(cleanStr($p['quizId'] ?? ''));
 
     if (!$row) {
         throw new AppError('Không tìm thấy bài kiểm tra.');
@@ -71,7 +71,7 @@ function handleStartQuiz(array $p): array
     if ($quiz['trangThai'] !== 'OPEN') {
         throw new AppError('Bài kiểm tra này đã đóng.');
     }
-    if (strVal($row['pass']) !== strVal($p['pass'] ?? '')) {
+    if (cleanStr($row['pass']) !== cleanStr($p['pass'] ?? '')) {
         throw new AppError('Pass bài thi không đúng.');
     }
     if (!$settings['allowMultipleSubmissions'] && hasStudentSubmitted($quiz['id'], $auth['session']['id'])) {
@@ -102,13 +102,13 @@ function handleSubmitQuiz(array $p): array
     $settings = getSettings();
     $mssv = $auth['session']['id'];
 
-    $quizRow = findQuiz(strVal($p['quizId'] ?? ''));
+    $quizRow = findQuiz(cleanStr($p['quizId'] ?? ''));
     if (!$quizRow) {
         throw new AppError('Không tìm thấy bài kiểm tra.');
     }
     $quiz = resolveQuiz($quizRow, $settings);
 
-    $rawSubId = preg_replace('/[^a-zA-Z0-9_.-]/', '_', strVal($p['submissionId'] ?? ''));
+    $rawSubId = preg_replace('/[^a-zA-Z0-9_.-]/', '_', cleanStr($p['submissionId'] ?? ''));
     $submissionId = $rawSubId ?: ($quiz['id'] . '_' . $mssv . '_' . date('Ymd_His'));
 
     // Chống trùng lặp khi gửi lại do lỗi mạng
@@ -131,7 +131,7 @@ function handleSubmitQuiz(array $p): array
     $submittedMap = [];
     foreach (is_array($p['answers'] ?? null) ? $p['answers'] : [] as $a) {
         if (is_array($a) && !empty($a['questionId'])) {
-            $submittedMap[strVal($a['questionId'])] = $a;
+            $submittedMap[cleanStr($a['questionId'])] = $a;
         }
     }
 
@@ -139,7 +139,7 @@ function handleSubmitQuiz(array $p): array
     $answeredCount = 0;
     foreach ($questions as $q) {
         $a = $submittedMap[$q['id']] ?? [];
-        $selectedId = strtoupper(strVal($a['selectedOptionId'] ?? ''));
+        $selectedId = strtoupper(cleanStr($a['selectedOptionId'] ?? ''));
         $chosenOpt = null;
         foreach ($q['options'] as $opt) {
             if ($opt['id'] === $selectedId) {
@@ -202,8 +202,8 @@ function handleSubmitQuiz(array $p): array
         ':qid'       => $quiz['id'],
         ':qtitle'    => $quiz['title'],
         ':mssv'      => $mssv,
-        ':hoten'     => strVal($auth['row']['ho_ten']),
-        ':started'   => strVal($p['startedAt'] ?? ''),
+        ':hoten'     => cleanStr($auth['row']['ho_ten']),
+        ':started'   => cleanStr($p['startedAt'] ?? ''),
         ':submitted' => $submittedAt,
         ':total'     => count($answers),
         ':answered'  => $answeredCount,

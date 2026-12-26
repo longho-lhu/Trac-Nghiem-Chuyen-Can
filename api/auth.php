@@ -5,7 +5,7 @@ require_once __DIR__ . '/helpers.php';
 
 function checkLoginThrottle(string $role, string $username): string
 {
-    $key = 'fail_' . $role . '_' . strtolower(strVal($username));
+    $key = 'fail_' . $role . '_' . strtolower(cleanStr($username));
     $stmt = db()->prepare('SELECT fail_count, locked_until FROM login_attempts WHERE throttle_key = :k LIMIT 1');
     $stmt->execute([':k' => $key]);
     $row = $stmt->fetch();
@@ -45,7 +45,7 @@ function handleLogin(array $p): array
 {
     $role = (($p['role'] ?? '') === 'teacher') ? 'teacher' : 'student';
     $meta = accountMeta($role);
-    $username = strVal($p['username'] ?? '');
+    $username = cleanStr($p['username'] ?? '');
     $password = (string) ($p['password'] ?? '');
 
     if ($username === '' || $password === '') {
@@ -77,7 +77,7 @@ function handleLogin(array $p): array
 
 function handleLogout(array $p): array
 {
-    $token = strVal($p['token'] ?? '');
+    $token = cleanStr($p['token'] ?? '');
     if ($token !== '') {
         $stmt = db()->prepare('DELETE FROM sessions WHERE token = :t');
         $stmt->execute([':t' => $token]);

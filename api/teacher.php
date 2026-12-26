@@ -31,7 +31,7 @@ function handleListQuizzes(array $p): array
          FROM cau_hoi GROUP BY quiz_id"
     );
     foreach ($stmtQ->fetchAll() as $r) {
-        $qStats[strtolower(strVal($r['quiz_id']))] = [
+        $qStats[strtolower(cleanStr($r['quiz_id']))] = [
             'count' => (int) $r['cnt'],
             'keys'  => (int) $r['key_cnt'],
         ];
@@ -43,7 +43,7 @@ function handleListQuizzes(array $p): array
          FROM bai_lam GROUP BY quiz_id"
     );
     foreach ($stmtS->fetchAll() as $r) {
-        $sStats[strtolower(strVal($r['quiz_id']))] = [
+        $sStats[strtolower(cleanStr($r['quiz_id']))] = [
             'total'   => (int) $r['total'],
             'pending' => (int) $r['pending'],
         ];
@@ -54,7 +54,7 @@ function handleListQuizzes(array $p): array
         $q = resolveQuiz($row, $settings);
         $k = strtolower($q['id']);
         $quizzes[] = array_merge($q, [
-            'pass'                => strVal($row['pass']),
+            'pass'                => cleanStr($row['pass']),
             'rawDurationMinutes'  => $row['duration_minutes'] === null ? '' : (string) $row['duration_minutes'],
             'rawShuffleQuestions' => $row['shuffle_questions'] === null ? '' : ((int) $row['shuffle_questions'] === 1 ? 'TRUE' : 'FALSE'),
             'rawMaxScore'         => $row['max_score'] === null ? '' : (string) (float) $row['max_score'],
@@ -73,23 +73,23 @@ function handleListQuizzes(array $p): array
 function handleGetQuizDetail(array $p): array
 {
     requireAuth($p, 'teacher');
-    $row = findQuiz(strVal($p['quizId'] ?? ''));
+    $row = findQuiz(cleanStr($p['quizId'] ?? ''));
     if (!$row) {
         throw new AppError('Không tìm thấy bài kiểm tra.');
     }
 
     return [
         'quiz' => [
-            'id'               => strVal($row['id']),
-            'title'            => strVal($row['title']),
-            'description'      => strVal($row['description']),
-            'pass'             => strVal($row['pass']),
+            'id'               => cleanStr($row['id']),
+            'title'            => cleanStr($row['title']),
+            'description'      => cleanStr($row['description']),
+            'pass'             => cleanStr($row['pass']),
             'durationMinutes'  => $row['duration_minutes'] === null ? '' : (string) $row['duration_minutes'],
             'shuffleQuestions' => $row['shuffle_questions'] === null ? '' : ((int) $row['shuffle_questions'] === 1 ? 'TRUE' : 'FALSE'),
             'maxScore'         => $row['max_score'] === null ? '' : (string) (float) $row['max_score'],
-            'trangThai'        => strtoupper(strVal($row['trang_thai'])) === 'OPEN' ? 'OPEN' : 'CLOSED',
+            'trangThai'        => strtoupper(cleanStr($row['trang_thai'])) === 'OPEN' ? 'OPEN' : 'CLOSED',
         ],
-        'questions' => quizQuestions(strVal($row['id']), true),
+        'questions' => quizQuestions(cleanStr($row['id']), true),
     ];
 }
 
@@ -97,15 +97,15 @@ function handleSaveQuiz(array $p): array
 {
     requireAuth($p, 'teacher');
     $q = is_array($p['quiz'] ?? null) ? $p['quiz'] : [];
-    $originalId = strVal($p['originalId'] ?? '');
+    $originalId = cleanStr($p['originalId'] ?? '');
     $isNew = $originalId === '';
-    $id = $isNew ? strVal($q['id'] ?? '') : $originalId;
+    $id = $isNew ? cleanStr($q['id'] ?? '') : $originalId;
 
     if ($id === '' || !preg_match(ID_PATTERN, $id)) {
         throw new AppError('Mã bài kiểm tra chỉ gồm chữ không dấu, số, dấu gạch ngang/gạch dưới/chấm.');
     }
-    $title = strVal($q['title'] ?? '');
-    $pass = strVal($q['pass'] ?? '');
+    $title = cleanStr($q['title'] ?? '');
+    $pass = cleanStr($q['pass'] ?? '');
     if ($title === '') {
         throw new AppError('Vui lòng nhập tên bài kiểm tra.');
     }
@@ -129,17 +129,17 @@ function handleSaveQuiz(array $p): array
         throw new AppError('Pass này đang được dùng cho bài "' . $conflict['id'] . '". Vui lòng chọn Pass khác.');
     }
 
-    $rawDur = strVal($q['durationMinutes'] ?? '');
+    $rawDur = cleanStr($q['durationMinutes'] ?? '');
     $duration = $rawDur === '' ? null : max(0, (int) round(toFloat($rawDur, 0)));
 
-    $rawShuf = strtoupper(strVal($q['shuffleQuestions'] ?? ''));
+    $rawShuf = strtoupper(cleanStr($q['shuffleQuestions'] ?? ''));
     $shuffle = $rawShuf === '' ? null : (toBool($rawShuf, false) ? 1 : 0);
 
-    $rawMax = strVal($q['maxScore'] ?? '');
+    $rawMax = cleanStr($q['maxScore'] ?? '');
     $maxScore = $rawMax === '' ? null : max(1.0, toFloat($rawMax, 10));
 
-    $status = strtoupper(strVal($q['trangThai'] ?? 'CLOSED')) === 'OPEN' ? 'OPEN' : 'CLOSED';
-    $description = strVal($q['description'] ?? '');
+    $status = strtoupper(cleanStr($q['trangThai'] ?? 'CLOSED')) === 'OPEN' ? 'OPEN' : 'CLOSED';
+    $description = cleanStr($q['description'] ?? '');
 
     $pdo = db();
     $pdo->beginTransaction();
@@ -184,26 +184,26 @@ function handleSaveQuiz(array $p): array
                 if (!is_array($item)) {
                     continue;
                 }
-                $qText = strVal($item['question'] ?? '');
+                $qText = cleanStr($item['question'] ?? '');
                 if ($qText === '') {
                     continue;
                 }
-                $qid = strVal($item['id'] ?? '') ?: ('q' . ($idx + 1));
+                $qid = cleanStr($item['id'] ?? '') ?: ('q' . ($idx + 1));
                 if (isset($seen[$qid])) {
                     throw new AppError('Mã câu hỏi "' . $qid . '" bị trùng.');
                 }
                 $seen[$qid] = true;
 
-                $optA = strVal($item['A'] ?? '');
-                $optB = strVal($item['B'] ?? '');
-                $optC = strVal($item['C'] ?? '');
-                $optD = strVal($item['D'] ?? '');
+                $optA = cleanStr($item['A'] ?? '');
+                $optB = cleanStr($item['B'] ?? '');
+                $optC = cleanStr($item['C'] ?? '');
+                $optD = cleanStr($item['D'] ?? '');
                 $nonEmpty = count(array_filter([$optA, $optB, $optC, $optD], static fn ($x) => $x !== ''));
                 if ($nonEmpty < 2) {
                     throw new AppError('Câu "' . $qid . '" cần ít nhất 2 phương án.');
                 }
 
-                $key = strtoupper(strVal($item['DapAnDung'] ?? ''));
+                $key = strtoupper(cleanStr($item['DapAnDung'] ?? ''));
                 if ($key !== '' && !in_array($key, OPTION_IDS, true)) {
                     throw new AppError('Đáp án đúng của câu "' . $qid . '" phải là A, B, C hoặc D.');
                 }
@@ -235,11 +235,11 @@ function handleSaveQuiz(array $p): array
 function handleSetQuizStatus(array $p): array
 {
     requireAuth($p, 'teacher');
-    $id = strVal($p['quizId'] ?? '');
+    $id = cleanStr($p['quizId'] ?? '');
     if (!findQuiz($id)) {
         throw new AppError('Không tìm thấy bài kiểm tra.');
     }
-    $status = strtoupper(strVal($p['trangThai'] ?? 'CLOSED')) === 'OPEN' ? 'OPEN' : 'CLOSED';
+    $status = strtoupper(cleanStr($p['trangThai'] ?? 'CLOSED')) === 'OPEN' ? 'OPEN' : 'CLOSED';
     $stmt = db()->prepare('UPDATE bai_kiem_tra SET trang_thai = :st WHERE id = :id');
     $stmt->execute([':st' => $status, ':id' => $id]);
     return ['trangThai' => $status];
@@ -248,7 +248,7 @@ function handleSetQuizStatus(array $p): array
 function handleDeleteQuiz(array $p): array
 {
     requireAuth($p, 'teacher');
-    $id = strVal($p['quizId'] ?? '');
+    $id = cleanStr($p['quizId'] ?? '');
     if (!findQuiz($id)) {
         throw new AppError('Không tìm thấy bài kiểm tra.');
     }
@@ -278,7 +278,7 @@ function handleDeleteQuiz(array $p): array
 function handleListSubmissions(array $p): array
 {
     requireAuth($p, 'teacher');
-    $quizFilter = strVal($p['quizId'] ?? '');
+    $quizFilter = cleanStr($p['quizId'] ?? '');
 
     if ($quizFilter !== '') {
         $stmt = db()->prepare('SELECT * FROM bai_lam WHERE quiz_id = :qid ORDER BY submitted_at DESC');
@@ -309,7 +309,7 @@ function handleGradeSubmission(array $p): array
         throw new AppError('Điểm số không hợp lệ.');
     }
 
-    $submissionId = strVal($p['submissionId'] ?? '');
+    $submissionId = cleanStr($p['submissionId'] ?? '');
     $stmtFind = db()->prepare('SELECT max_score FROM bai_lam WHERE submission_id = :sid LIMIT 1');
     $stmtFind->execute([':sid' => $submissionId]);
     $row = $stmtFind->fetch();
@@ -321,7 +321,7 @@ function handleGradeSubmission(array $p): array
     $maxScore = isset($p['maxScore']) && is_numeric($p['maxScore']) && (float) $p['maxScore'] > 0
         ? (float) $p['maxScore']
         : (float) $row['max_score'];
-    $teacherNote = strVal($p['teacherNote'] ?? '');
+    $teacherNote = cleanStr($p['teacherNote'] ?? '');
     $gradedAt = nowMysql();
 
     $stmt = db()->prepare(
@@ -348,7 +348,7 @@ function handleGradeSubmission(array $p): array
 function handleAutoGradeQuiz(array $p): array
 {
     $auth = requireAuth($p, 'teacher');
-    $quizId = strVal($p['quizId'] ?? '');
+    $quizId = cleanStr($p['quizId'] ?? '');
     if ($quizId === '') {
         throw new AppError('Vui lòng chọn bài kiểm tra để chấm tự động.');
     }
@@ -380,7 +380,7 @@ function handleAutoGradeQuiz(array $p): array
         $total = (int) ($row['total_questions'] ?: count($answers));
         $maxScore = (float) ($row['max_score'] ?: 10);
         $g = gradeAnswers($answers, $keyMap, $total, $maxScore);
-        $note = strVal($row['teacher_note']) ?: ('Đúng ' . $g['correct'] . '/' . $total . ' câu');
+        $note = cleanStr($row['teacher_note']) ?: ('Đúng ' . $g['correct'] . '/' . $total . ' câu');
 
         $upd->execute([
             ':score' => $g['score'],
@@ -399,7 +399,7 @@ function handleDeleteSubmission(array $p): array
 {
     requireAuth($p, 'teacher');
     $stmt = db()->prepare('DELETE FROM bai_lam WHERE submission_id = :sid');
-    $stmt->execute([':sid' => strVal($p['submissionId'] ?? '')]);
+    $stmt->execute([':sid' => cleanStr($p['submissionId'] ?? '')]);
     if ($stmt->rowCount() === 0) {
         throw new AppError('Không tìm thấy bài làm.');
     }
@@ -428,7 +428,7 @@ function handleAddAccounts(array $p): array
 
     $existing = [];
     foreach (db()->query("SELECT `{$meta['idCol']}` AS id FROM `{$meta['table']}`")->fetchAll() as $r) {
-        $existing[strtolower(strVal($r['id']))] = true;
+        $existing[strtolower(cleanStr($r['id']))] = true;
     }
 
     if ($role === 'student') {
@@ -450,7 +450,7 @@ function handleAddAccounts(array $p): array
         if (!is_array($a)) {
             continue;
         }
-        $id = strVal($a['id'] ?? '');
+        $id = cleanStr($a['id'] ?? '');
         if ($id === '') {
             continue;
         }
@@ -466,11 +466,11 @@ function handleAddAccounts(array $p): array
 
         $rawPass = trim((string) ($a['password'] ?? ''));
         $password = $rawPass !== '' ? $rawPass : $id;
-        $extra = $role === 'student' ? strVal($a['lop'] ?? '') : strVal($a['email'] ?? '');
+        $extra = $role === 'student' ? cleanStr($a['lop'] ?? '') : cleanStr($a['email'] ?? '');
 
         $stmt->execute([
             ':id'    => $id,
-            ':hoten' => strVal($a['hoTen'] ?? ''),
+            ':hoten' => cleanStr($a['hoTen'] ?? ''),
             ':extra' => $extra,
             ':hash'  => password_hash($password, PASSWORD_DEFAULT),
         ]);
@@ -487,7 +487,7 @@ function handleUpdateAccount(array $p): array
     $auth = requireAuth($p, 'teacher');
     $role = (($p['role'] ?? '') === 'teacher') ? 'teacher' : 'student';
     $meta = accountMeta($role);
-    $id = strVal($p['id'] ?? '');
+    $id = cleanStr($p['id'] ?? '');
 
     $row = findAccount($role, $id);
     if (!$row) {
@@ -495,21 +495,21 @@ function handleUpdateAccount(array $p): array
     }
 
     $isSelf = $role === 'teacher' && strcasecmp($id, $auth['session']['id']) === 0;
-    $hoTen = array_key_exists('hoTen', $p) ? strVal($p['hoTen']) : strVal($row['ho_ten']);
+    $hoTen = array_key_exists('hoTen', $p) ? cleanStr($p['hoTen']) : cleanStr($row['ho_ten']);
     $status = array_key_exists('trangThai', $p)
-        ? (strtoupper(strVal($p['trangThai'])) === 'LOCKED' ? 'LOCKED' : 'ACTIVE')
-        : strVal($row['trang_thai']);
+        ? (strtoupper(cleanStr($p['trangThai'])) === 'LOCKED' ? 'LOCKED' : 'ACTIVE')
+        : cleanStr($row['trang_thai']);
 
     if ($isSelf && $status === 'LOCKED') {
         throw new AppError('Bạn không thể tự khóa tài khoản của mình.');
     }
 
     if ($role === 'student') {
-        $lop = array_key_exists('lop', $p) ? strVal($p['lop']) : strVal($row['lop']);
+        $lop = array_key_exists('lop', $p) ? cleanStr($p['lop']) : cleanStr($row['lop']);
         $stmt = db()->prepare('UPDATE sinh_vien SET ho_ten = :ht, lop = :lop, trang_thai = :st WHERE mssv = :id');
         $stmt->execute([':ht' => $hoTen, ':lop' => $lop, ':st' => $status, ':id' => $id]);
     } else {
-        $email = array_key_exists('email', $p) ? strVal($p['email']) : strVal($row['email']);
+        $email = array_key_exists('email', $p) ? cleanStr($p['email']) : cleanStr($row['email']);
         $stmt = db()->prepare('UPDATE giao_vien SET ho_ten = :ht, email = :email, trang_thai = :st WHERE msnv = :id');
         $stmt->execute([':ht' => $hoTen, ':email' => $email, ':st' => $status, ':id' => $id]);
     }
@@ -523,7 +523,7 @@ function handleResetPassword(array $p): array
     requireAuth($p, 'teacher');
     $role = (($p['role'] ?? '') === 'teacher') ? 'teacher' : 'student';
     $meta = accountMeta($role);
-    $id = strVal($p['id'] ?? '');
+    $id = cleanStr($p['id'] ?? '');
 
     $row = findAccount($role, $id);
     if (!$row) {
@@ -531,12 +531,12 @@ function handleResetPassword(array $p): array
     }
 
     $rawPass = trim((string) ($p['newPassword'] ?? ''));
-    $newPassword = $rawPass !== '' ? $rawPass : strVal($row[$meta['idCol']]);
+    $newPassword = $rawPass !== '' ? $rawPass : cleanStr($row[$meta['idCol']]);
 
     $stmt = db()->prepare("UPDATE `{$meta['table']}` SET password_hash = :h WHERE `{$meta['idCol']}` = :id");
     $stmt->execute([
         ':h'  => password_hash($newPassword, PASSWORD_DEFAULT),
-        ':id' => strVal($row[$meta['idCol']]),
+        ':id' => cleanStr($row[$meta['idCol']]),
     ]);
 
     return [];
@@ -547,7 +547,7 @@ function handleDeleteAccount(array $p): array
     $auth = requireAuth($p, 'teacher');
     $role = (($p['role'] ?? '') === 'teacher') ? 'teacher' : 'student';
     $meta = accountMeta($role);
-    $id = strVal($p['id'] ?? '');
+    $id = cleanStr($p['id'] ?? '');
 
     if ($role === 'teacher' && strcasecmp($id, $auth['session']['id']) === 0) {
         throw new AppError('Bạn không thể tự xóa tài khoản của mình.');

@@ -62,7 +62,7 @@ try {
         throw new AppError('Dữ liệu JSON gửi lên không hợp lệ.');
     }
 
-    $action = strVal($payload['action'] ?? '');
+    $action = cleanStr($payload['action'] ?? '');
     if ($action === '' || !isset($handlers[$action])) {
         throw new AppError('Action không hợp lệ.');
     }
