@@ -1,4 +1,3 @@
-import { isGasConfigured } from './config.js';
 import { callApi } from './api.js';
 import { clearSession, loadSession, saveCachedSettings, saveSession } from './storage.js';
 import {
@@ -980,7 +979,6 @@ function bindEvents() {
 }
 
 async function init() {
-  $('config-warning-banner')?.classList.toggle('hidden', isGasConfigured());
   bindEvents();
   state.settings = await loadSiteSettings('Quản Lý Giáo Viên');
 

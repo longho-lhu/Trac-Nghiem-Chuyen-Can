@@ -1,4 +1,3 @@
-import { isGasConfigured } from './config.js';
 import { callApi } from './api.js';
 import { prepareQuizSession } from './shuffler.js';
 import {
@@ -770,7 +769,6 @@ function bindEvents() {
 }
 
 async function init() {
-  $('config-warning-banner')?.classList.toggle('hidden', isGasConfigured());
   bindEvents();
   state.publicSettings = await loadSiteSettings('Cổng Sinh Viên');
 

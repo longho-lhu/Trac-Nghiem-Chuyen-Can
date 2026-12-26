@@ -1,14 +1,10 @@
 /**
- * Cấu hình kết nối Google Apps Script Web App.
- * Sau khi Deploy Web App theo hướng dẫn trong KE-HOACH.md (Mục 6),
- * dán đường dẫn có dạng "https://script.google.com/macros/s/.../exec" vào đây.
+ * Cấu hình đường dẫn Backend API PHP.
+ * Mặc định sử dụng đường dẫn tương đối `api/index.php` (chạy cùng thư mục web server PHP).
+ * Nếu tách frontend và backend khác domain, điền URL đầy đủ (VD: 'https://api.truong.edu.vn/api/index.php').
  */
-export const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxvdkeZVDodL1j5nCcEPoxgwlcV-ax_xYG9r7GiuWP2u13_InFtqIb57AK-uh9sShAUkw/exec';
+export const API_BASE_URL = 'api/index.php';
 
-export function getGasUrl() {
-  return (GAS_WEB_APP_URL || '').trim();
-}
-
-export function isGasConfigured() {
-  return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(getGasUrl());
+export function getApiUrl() {
+  return (API_BASE_URL || 'api/index.php').trim();
 }

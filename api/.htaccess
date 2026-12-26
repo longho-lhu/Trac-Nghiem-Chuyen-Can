@@ -1,0 +1,10 @@
+# Chặn truy cập trực tiếp các file nội bộ qua HTTP (chỉ cho phép index.php và setup.php)
+<FilesMatch "^(config|config\.local|db|helpers|auth|student|teacher)\.php$|\.sql$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

@@ -49,11 +49,6 @@
 
     <!-- ==================== MÀN HÌNH 1: ĐĂNG NHẬP GIÁO VIÊN ==================== -->
     <section id="screen-login" class="max-w-md mx-auto py-4 sm:py-8 space-y-5">
-      <div id="config-warning-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-900">
-        <strong>Chưa cấu hình URL Google Apps Script:</strong> Vui lòng dán Web App URL vào
-        <code class="px-1.5 py-0.5 bg-amber-100 rounded font-mono text-xs">assets/scripts/config.js</code>.
-      </div>
-
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
         <div class="text-center mb-6">
           <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white">
@@ -61,7 +56,7 @@
           </span>
           <h2 class="text-xl font-bold text-slate-900 mt-3">Đăng nhập giảng viên</h2>
           <p class="text-sm text-slate-500 mt-1">
-            Sử dụng <strong>MSNV</strong> và <strong>mật khẩu</strong> trong tab <code class="px-1 py-0.5 bg-slate-100 rounded text-xs font-mono">GiaoVien</code>.
+            Sử dụng <strong>MSNV</strong> và <strong>mật khẩu</strong> tài khoản giáo viên trong hệ thống.
           </p>
         </div>
 
@@ -166,7 +161,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-bold text-slate-900">Danh sách bài kiểm tra</h2>
-              <p class="text-xs text-slate-500">Dữ liệu lưu trong tab <code class="px-1 py-0.5 bg-slate-100 rounded font-mono">BaiKiemTra</code> & <code class="px-1 py-0.5 bg-slate-100 rounded font-mono">CauHoi</code>. Chỉ các bài ở trạng thái <strong>Đang mở</strong> mới hiển thị với sinh viên.</p>
+              <p class="text-xs text-slate-500">Chỉ các bài ở trạng thái <strong>Đang mở</strong> mới hiển thị cho sinh viên vào làm bài.</p>
             </div>
             <button id="btn-new-quiz" type="button" class="btn btn-primary btn-sm shrink-0">
               + Tạo bài kiểm tra
@@ -201,7 +196,7 @@
           <form id="form-app-settings" class="max-w-3xl space-y-6">
             <div>
               <h2 class="text-base font-bold text-slate-900">Cài đặt hệ thống</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Các thông số được lưu trực tiếp trong tab <code class="px-1 py-0.5 bg-slate-100 rounded font-mono">CaiDat</code> của Google Sheet database.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Các thông số được lưu trực tiếp trong bảng <code class="px-1 py-0.5 bg-slate-100 rounded font-mono">cai_dat</code> (MySQL) và áp dụng ngay cho toàn hệ thống.</p>
             </div>
 
             <!-- Nhóm 1: Thông tin trang web -->
